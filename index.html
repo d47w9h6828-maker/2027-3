@@ -134,6 +134,11 @@
       background: rgba(143, 36, 44, 0.12); border: 1px solid var(--crimson); color: var(--crimson);
       display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
     }
+    .lap-prompt {
+      margin-bottom: 12px; padding: 12px 15px; border-radius: 6px;
+      background: rgba(201, 155, 78, 0.16); border: 1px solid var(--brass); color: #f6dfad;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
     .case-bar {
       margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--line);
     }
@@ -195,6 +200,17 @@
     </section>
 
     <section id="gameView" class="hidden">
+      <div id="lapPromptBar" class="lap-prompt hidden">
+        <div>
+          <strong style="font-family:var(--serif);">🔔 진술 바퀴가 끝났습니다.</strong>
+          <span id="lapPromptText" style="font-size:0.86rem;margin-left:6px;">추리가 어렵다면 한 바퀴 더 돌거나 바로 지목 투표를 시작하세요.</span>
+        </div>
+        <div class="row">
+          <button id="promptExtraLapBtn" class="btn-mint" type="button" style="padding:7px 12px;">추가 진술 1바퀴</button>
+          <button id="promptVoteBtn" class="btn-warn" type="button" style="padding:7px 12px;">지목 투표 진행</button>
+        </div>
+      </div>
+
       <div class="panel-dark" style="margin-bottom:12px;">
         <div class="between">
           <div class="row">
@@ -335,15 +351,16 @@
     let heartbeat = null;
     let unsubRoom = null;
     let dismissedGhostKey = "";
+    let promptedLapKey = "";
 
     let state = {
       meta: {
         hostId: null, round: 0, phase: "waiting", category: "음식", word: "",
         liarId: null, accusedId: null,
-        turnSlots: [], // [{ uid, lap }]
+        turnSlots: [],
         turnIndex: 0,
         lapCount: 1,
-        spokenByLap: {}, // { [lap]: { [uid]: true } }
+        spokenByLap: {},
         votes: {}, winner: ""
       },
       players: {},
@@ -352,7 +369,7 @@
 
     let bus = new BroadcastChannel("mideum_liar_" + roomCode);
     const bannerEl = document.getElementById("banner");
-    function showBanner(text, ms = 2200) {
+    function showBanner(text, ms = 2400) {
       bannerEl.textContent = text;
       bannerEl.style.display = "block";
       clearTimeout(showBanner._t);
@@ -475,6 +492,7 @@
       document.getElementById("chatBox").innerHTML = "";
       joined = false;
       dismissedGhostKey = "";
+      promptedLapKey = "";
       document.getElementById("leaveBtn").classList.add("hidden");
       document.getElementById("gameView").classList.add("hidden");
       document.getElementById("lobbyView").classList.remove("hidden");
@@ -503,6 +521,7 @@
 
       joined = true;
       dismissedGhostKey = "";
+      promptedLapKey = "";
       attachBus();
       const playerObj = { name, score: 0, lastSeen: Date.now() };
 
@@ -563,6 +582,7 @@
       const liarId = activeIds[Math.floor(Math.random() * activeIds.length)];
       const turnSlots = shuffleIds(activeIds).map((uid) => ({ uid, lap: 1 }));
       syncWordInputs("");
+      promptedLapKey = "";
 
       const nextRound = (state.meta.round || 0) + 1;
       syncMeta({
@@ -572,7 +592,7 @@
       addMsg("system", `🎲 제${nextRound}장 개막 · 주제 [${category}] · 1바퀴 진술 시작 (${state.players[turnSlots[0]?.uid]?.name || "첫 번째"}님)`);
     };
 
-    document.getElementById("extraLapBtn").onclick = () => {
+    function addExtraLap() {
       if (state.meta.hostId !== myId) return;
       const activeIds = getActivePlayers().map(([id]) => id);
       if (activeIds.length < 2) return showBanner("추가 진술을 돌릴 인원이 부족합니다.");
@@ -581,6 +601,7 @@
       const addedSlots = shuffleIds(activeIds).map((uid) => ({ uid, lap: nextLap }));
       const wasDone = state.meta.phase === "hint" && state.meta.turnIndex >= existingSlots.length;
       const nextTurnIndex = wasDone ? existingSlots.length : (state.meta.turnIndex || 0);
+      promptedLapKey = "";
 
       syncMeta({
         phase: "hint",
@@ -590,7 +611,9 @@
       });
       addMsg("system", `➕ 방장이 ${nextLap}바퀴 추가 진술을 열었습니다! (${addedSlots.map((s) => state.players[s.uid]?.name || "참가자").join(" → ")})`);
       showBanner(`${nextLap}바퀴 진술 추가됨`, 2000);
-    };
+    }
+    document.getElementById("extraLapBtn").onclick = addExtraLap;
+    document.getElementById("promptExtraLapBtn").onclick = addExtraLap;
 
     document.getElementById("reshuffleBtn").onclick = () => {
       if (state.meta.hostId !== myId) return;
@@ -611,12 +634,15 @@
       addMsg("system", `🔀 ${curLap}바퀴 남은 진술 순서를 다시 섞었습니다.`);
     };
 
-    document.getElementById("toVoteBtn").onclick = () => {
+    function startVotePhase() {
       syncMeta({ phase: "voting", votes: {} });
       addMsg("system", "🗳️ 라이어 지목 투표가 시작되었습니다.");
-    };
+    }
+    document.getElementById("toVoteBtn").onclick = startVotePhase;
+    document.getElementById("promptVoteBtn").onclick = startVotePhase;
 
     document.getElementById("resetRoundBtn").onclick = () => {
+      promptedLapKey = "";
       syncMeta({ phase: "waiting", word: "", liarId: null, accusedId: null, lapCount: 1, spokenByLap: {}, votes: {}, winner: "" });
       addMsg("system", "⏸ 대기 상태로 전환되었습니다.");
     };
@@ -662,8 +688,7 @@
         const nextIdx = idx + 1;
         if (nextIdx >= slots.length) {
           syncMeta({ spokenByLap, turnIndex: nextIdx });
-          addMsg("system", `✅ ${currentSlot.lap}바퀴 전원 진술 완료! 추리가 부족하면 [추가 진술 1바퀴], 충분하면 [지목 투표]를 누르세요.`);
-          showBanner(`${currentSlot.lap}바퀴 끝! 추가 바퀴 또는 투표 가능`, 2600);
+          addMsg("system", `✅ ${currentSlot.lap}바퀴 전원 진술 완료! 추리가 부족하면 [추가 진술 1바퀴], 충분하면 [지목 투표 진행]을 누르세요.`);
         } else {
           syncMeta({ spokenByLap, turnIndex: nextIdx });
         }
@@ -748,6 +773,20 @@
       const spokenByLap = state.meta.spokenByLap || {};
       const curLap = currentSlot?.lap || lapCount;
       const curLapSpoken = Object.keys(spokenByLap[curLap] || {}).length;
+      const lapFinished = state.meta.phase === "hint" && slots.length > 0 && turnIdx >= slots.length;
+
+      const lapPromptBar = document.getElementById("lapPromptBar");
+      if (joined && isHost && lapFinished) {
+        lapPromptBar.classList.remove("hidden");
+        document.getElementById("lapPromptText").textContent = `${lapCount}바퀴 진술 완료 — 한 번 더 돌릴까요?`;
+        const key = `${roomCode}:${state.meta.round}:${lapCount}`;
+        if (promptedLapKey !== key) {
+          promptedLapKey = key;
+          showBanner(`${lapCount}바퀴 완료! [추가 진술 1바퀴] 또는 [지목 투표 진행]을 선택하세요.`, 3200);
+        }
+      } else {
+        lapPromptBar.classList.add("hidden");
+      }
 
       document.getElementById("turnBadge").textContent = `현재 진술: ${currentSlot ? (state.players[currentSlot.uid]?.name || "-") : "바퀴 종료"}`;
       document.getElementById("orderProgressBadge").textContent = `진술: ${curLap}/${lapCount}바퀴 · ${Math.min(turnIdx + (currentSlot ? 1 : 0), slots.length)}/${slots.length}턴`;
