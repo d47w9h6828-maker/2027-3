@@ -40,7 +40,7 @@
         linear-gradient(180deg, var(--bg-wood) 0%, var(--bg-room) 100%);
       padding: 14px;
     }
-    .app { max-width: 1060px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+    .app { max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
     .dossier {
       background: linear-gradient(180deg, var(--paper) 0%, var(--paper-2) 100%);
       color: var(--ink);
@@ -103,10 +103,10 @@
     .btn-warn { background: #b48234; border-color: #7c561d; color: #fff8ea; }
     .btn-danger { background: #7d1e25; border-color: #4f1015; color: #ffe7e9; }
     .grid-lobby { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
-    .main-grid { display: grid; grid-template-columns: 1.12fr 1.28fr; gap: 12px; }
-    @media (max-width: 840px) { .main-grid { grid-template-columns: 1fr; } }
+    .main-grid { display: grid; grid-template-columns: 0.95fr 1fr 1fr; gap: 12px; }
+    @media (max-width: 980px) { .main-grid { grid-template-columns: 1fr; } }
     .secret-box {
-      border-radius: 6px; padding: 20px; text-align: center;
+      border-radius: 6px; padding: 18px; text-align: center;
       border: 1px dashed var(--brass);
       background: repeating-linear-gradient(0deg, rgba(201,155,78,0.05) 0 1px, transparent 1px 28px), rgba(14, 11, 9, 0.72);
     }
@@ -114,14 +114,14 @@
       border: 1px solid rgba(196, 62, 74, 0.75);
       background: radial-gradient(circle at top, rgba(143, 36, 44, 0.26), rgba(15, 11, 9, 0.92));
     }
-    .secret-word { font-family: var(--serif); font-size: 1.75rem; font-weight: 900; margin: 10px 0; letter-spacing: 0.08em; color: #f8efd9; }
-    .chat-box {
-      height: 332px; overflow-y: auto; display: flex; flex-direction: column; gap: 7px;
+    .secret-word { font-family: var(--serif); font-size: 1.65rem; font-weight: 900; margin: 10px 0; letter-spacing: 0.08em; color: #f8efd9; }
+    .log-box {
+      height: 290px; overflow-y: auto; display: flex; flex-direction: column; gap: 7px;
       padding: 12px; border-radius: 6px; background: #100c09; border: 1px solid var(--line);
     }
-    .msg { padding: 8px 12px; border-radius: 4px; font-size: 0.9rem; background: #1f1914; border: 1px solid rgba(201,155,78,0.18); }
+    .msg { padding: 8px 12px; border-radius: 4px; font-size: 0.88rem; background: #1f1914; border: 1px solid rgba(201,155,78,0.18); }
     .msg.hint { border-left: 3px solid var(--brass); }
-    .msg.system { background: rgba(201, 155, 78, 0.12); border-color: rgba(201, 155, 78, 0.35); color: #edd39c; font-family: var(--serif); font-size: 0.84rem; }
+    .msg.system { background: rgba(201, 155, 78, 0.12); border-color: rgba(201, 155, 78, 0.35); color: #edd39c; font-family: var(--serif); font-size: 0.82rem; }
     .msg.win { background: rgba(36, 75, 58, 0.36); border-color: rgba(143, 211, 179, 0.45); color: #bfe8d4; font-weight: 700; }
     .player-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 9px; }
     .p-card {
@@ -221,13 +221,13 @@
           <div class="row">
             <span id="categoryBadge" class="stamp ok">주제: -</span>
             <span id="turnBadge" class="stamp warn">현재 진술: -</span>
-            <span id="lapBadge" class="stamp">1바퀴</span>
+            <span id="lapBadge" class="stamp">대기</span>
           </div>
           <div id="hostControls" class="row hidden">
             <button id="startGameBtn" class="btn-primary" type="button">새 게임 시작</button>
             <button id="extraLapBtn" class="btn-mint" type="button">1회 턴 더 돌리기</button>
             <button id="toVoteBtn" class="btn-warn" type="button">지목 투표</button>
-            <button id="resetRoundBtn" class="btn-soft" type="button">방 초기화</button>
+            <button id="resetRoundBtn" class="btn-soft" type="button">방 완전 초기화</button>
             <button id="pruneBtn" class="btn-danger" type="button">유령 정리</button>
           </div>
         </div>
@@ -246,7 +246,7 @@
             <input id="hostCustomWordInput" class="word-sync" placeholder="직접 제시어 입력(기타)" style="min-width:190px;flex:1;max-width:280px;" />
             <button id="applyCaseBtn" class="btn-warn" type="button">적용</button>
           </div>
-          <span id="caseStatusHint" style="font-size:0.78rem;color:var(--light-muted);">3명 이상 필요 · 진술 턴 외 기록 차단</span>
+          <span id="caseStatusHint" style="font-size:0.78rem;color:var(--light-muted);">3명 이상 필요 · 진술 창과 채팅창 분리</span>
         </div>
       </div>
 
@@ -275,13 +275,25 @@
 
         <div class="panel-dark">
           <div class="between" style="margin-bottom:8px;">
-            <strong style="font-family:var(--serif);">증언 · 추리 기록</strong>
-            <span id="lapHint" style="font-size:0.78rem;color:var(--light-muted);">진술 턴에만 기록 가능</span>
+            <strong style="font-family:var(--serif);">🎤 진술 창 (턴제 1회)</strong>
+            <span id="stmtHint" style="font-size:0.78rem;color:var(--light-muted);">3명 이상 · 내 턴만 입력</span>
           </div>
-          <div id="chatBox" class="chat-box"></div>
+          <div id="stmtBox" class="log-box"></div>
+          <form id="stmtForm" class="row" style="margin-top:8px;">
+            <input id="stmtInput" placeholder="3명 이상 입장 후 내 진술 턴에 입력..." style="flex:1;" autocomplete="off" disabled />
+            <button id="stmtSendBtn" class="btn-primary" type="submit" disabled>진술</button>
+          </form>
+        </div>
+
+        <div class="panel-dark">
+          <div class="between" style="margin-bottom:8px;">
+            <strong style="font-family:var(--serif);">💬 추리 채팅창</strong>
+            <span id="chatHint" style="font-size:0.78rem;color:var(--light-muted);">3명 이상 · 게임 중 대화</span>
+          </div>
+          <div id="chatBox" class="log-box"></div>
           <form id="chatForm" class="row" style="margin-top:8px;">
-            <input id="chatInput" placeholder="진술 턴일 때만 입력 가능..." style="flex:1;" autocomplete="off" disabled />
-            <button id="sendBtn" class="btn-primary" type="submit" disabled>전송</button>
+            <input id="chatInput" placeholder="3명 이상 입장 후 추리 대화..." style="flex:1;" autocomplete="off" disabled />
+            <button id="chatSendBtn" class="btn-soft" type="submit" disabled>전송</button>
           </form>
         </div>
       </div>
@@ -292,7 +304,7 @@
           <button id="noticePruneBtn" class="btn-danger" type="button" style="padding:6px 12px;font-size:0.82rem;">유령 정리</button>
         </div>
         <div class="between" style="margin-bottom:8px;">
-          <h3>진술 순서</h3>
+          <h3>현재 바퀴 진술 순서</h3>
           <span id="voteProgress" class="stamp">투표: 0/0</span>
         </div>
         <div id="turnQueueBar" class="row" style="margin-bottom:12px;"></div>
@@ -357,15 +369,31 @@
     let unsubRoom = null;
     let dismissedGhostKey = "";
     let promptedLapKey = "";
+    let resetGen = 0;
+
+    function createEmptyMeta(hostId = null, category = "음식", word = "") {
+      return {
+        resetGen,
+        hostId,
+        phase: "waiting",
+        category,
+        word,
+        liarId: null,
+        accusedId: null,
+        turnSlots: [],
+        turnIndex: 0,
+        lapCount: 1,
+        spokenByLap: {},
+        lapOpinions: {},
+        votes: {},
+        winner: ""
+      };
+    }
 
     let state = {
-      meta: {
-        hostId: null, phase: "waiting", category: "음식", word: "",
-        liarId: null, accusedId: null,
-        turnSlots: [], turnIndex: 0, lapCount: 1,
-        spokenByLap: {}, lapOpinions: {}, votes: {}, winner: ""
-      },
+      meta: createEmptyMeta(),
       players: {},
+      statements: {},
       messages: {}
     };
 
@@ -445,11 +473,11 @@
       if (db) update(ref(db, `liarRooms/${roomCode}/meta`), patch);
       else bus.postMessage({ state });
     }
-    function addMsg(type, text) {
-      const msg = { type, text, at: Date.now() };
-      if (db) push(ref(db, `liarRooms/${roomCode}/messages`), msg);
+    function pushEntry(path, entry) {
+      if (db) push(ref(db, `liarRooms/${roomCode}/${path}`), entry);
       else {
-        state.messages["m_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5)] = msg;
+        state[path] = state[path] || {};
+        state[path]["m_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5)] = entry;
         bus.postMessage({ state });
         render();
       }
@@ -459,9 +487,12 @@
       if (typeof unsubRoom === "function") unsubRoom();
       unsubRoom = onValue(ref(db, `liarRooms/${roomCode}`), async (snap) => {
         const val = snap.val() || {};
-        state.meta = { ...state.meta, ...(val.meta || {}) };
+        const incomingGen = Number(val.meta?.resetGen || 0);
+        if (incomingGen > resetGen) resetGen = incomingGen;
+        state.meta = { ...createEmptyMeta(), ...(val.meta || {}) };
         state.meta.turnSlots = normalizeSlots(state.meta.turnSlots);
         state.players = val.players || {};
+        state.statements = val.statements || {};
         state.messages = val.messages || {};
         const activeIds = getActivePlayers().map(([id]) => id);
         if (joined && activeIds.length && (!state.meta.hostId || !activeIds.includes(state.meta.hostId))) {
@@ -485,23 +516,18 @@
     async function leaveRoom() {
       clearInterval(heartbeat);
       const remaining = Object.keys(state.players || {}).filter((id) => id !== myId);
-      const input = document.getElementById("chatInput");
-      if (input) { input.value = ""; input.disabled = true; }
+      document.getElementById("stmtInput").disabled = true;
+      document.getElementById("chatInput").disabled = true;
       if (db && joined) {
         await remove(ref(db, `liarRooms/${roomCode}/players/${myId}`)).catch(() => {});
         if (remaining.length === 0) {
-          await set(ref(db, `liarRooms/${roomCode}/meta`), {
-            hostId: null, phase: "waiting", category: "음식", word: "", liarId: null, accusedId: null,
-            turnSlots: [], turnIndex: 0, lapCount: 1, spokenByLap: {}, lapOpinions: {}, votes: {}, winner: ""
-          }).catch(() => {});
-          await remove(ref(db, `liarRooms/${roomCode}/messages`)).catch(() => {});
+          await remove(ref(db, `liarRooms/${roomCode}`)).catch(() => {});
         }
       } else {
         delete state.players[myId];
         bus.postMessage({ state });
       }
-      state.messages = {};
-      document.getElementById("chatBox").innerHTML = "";
+      state = { meta: createEmptyMeta(), players: {}, statements: {}, messages: {} };
       joined = false;
       dismissedGhostKey = "";
       promptedLapKey = "";
@@ -542,26 +568,15 @@
         await onDisconnect(pRef).remove().catch(() => {});
         await set(pRef, playerObj);
         await runTransaction(ref(db, `liarRooms/${roomCode}/meta`), (cur) => {
-          const base = cur || {
-            hostId: myId, phase: "waiting", category: initCat, word: initWord,
-            liarId: null, accusedId: null, turnSlots: [], turnIndex: 0,
-            lapCount: 1, spokenByLap: {}, lapOpinions: {}, votes: {}, winner: ""
-          };
           const othersAlive = Object.entries(state.players || {}).some(([id, p]) => id !== myId && isAlive(id, p));
-          if (!base.hostId || !othersAlive) {
-            return {
-              hostId: myId, phase: "waiting", category: initCat, word: initWord || "",
-              liarId: null, accusedId: null, turnSlots: [], turnIndex: 0,
-              lapCount: 1, spokenByLap: {}, lapOpinions: {}, votes: {}, winner: ""
-            };
+          if (!cur || !cur.hostId || !othersAlive) {
+            return createEmptyMeta(myId, initCat, initWord || "");
           }
-          return base;
+          return cur;
         });
       } else {
         state.players[myId] = playerObj;
-        state.meta.hostId = myId;
-        state.meta.category = initCat;
-        if (initWord) state.meta.word = initWord;
+        state.meta = createEmptyMeta(myId, initCat, initWord || "");
         bus.postMessage({ state });
         render();
       }
@@ -577,13 +592,13 @@
       const nextWord = customWord || pool[Math.floor(Math.random() * pool.length)];
       syncMeta({ category: categoryLabel, word: nextWord });
       document.getElementById("caseStatusHint").textContent = `적용됨: [${categoryLabel}]`;
-      addMsg("system", `📌 방장이 주제를 [${categoryLabel}]로 설정했습니다.`);
+      pushEntry("messages", { type: "system", text: `📌 주제가 [${categoryLabel}]로 설정되었습니다.`, at: Date.now() });
       showBanner(`주제 적용: ${categoryLabel}`, 1800);
     };
 
     document.getElementById("toggleHideBtn").onclick = () => { hideSecret = !hideSecret; render(); };
 
-    document.getElementById("startGameBtn").onclick = () => {
+    document.getElementById("startGameBtn").onclick = async () => {
       const activeIds = getActivePlayers().map(([id]) => id);
       if (activeIds.length < MIN_PLAYERS) return showBanner(`최소 ${MIN_PLAYERS}명 이상 모여야 게임이 진행됩니다.`);
       const catSel = getSelectedCategory();
@@ -596,11 +611,18 @@
       syncWordInputs("");
       promptedLapKey = "";
 
+      if (db) {
+        await remove(ref(db, `liarRooms/${roomCode}/statements`)).catch(() => {});
+        await remove(ref(db, `liarRooms/${roomCode}/messages`)).catch(() => {});
+      }
+      state.statements = {};
+      state.messages = {};
+
       syncMeta({
         phase: "hint", category, word, liarId, accusedId: null,
         turnSlots, turnIndex: 0, lapCount: 1, spokenByLap: {}, lapOpinions: {}, votes: {}, winner: ""
       });
-      addMsg("system", `🎲 게임 시작 · 주제 [${category}] · ${activeIds.length}명 1바퀴 진술`);
+      pushEntry("statements", { type: "system", text: `🎲 1바퀴 진술 시작 (${activeIds.length}명)`, at: Date.now() });
     };
 
     async function setLapOpinion(choice) {
@@ -614,7 +636,7 @@
         bus.postMessage({ state });
         render();
       }
-      showBanner(choice === "more" ? "의견 제출: 1회 더 진술" : "의견 제출: 바로 투표", 1500);
+      showBanner(choice === "more" ? "의견: 1회 더 진술" : "의견: 바로 투표", 1500);
     }
     document.getElementById("opinionMoreBtn").onclick = () => setLapOpinion("more");
     document.getElementById("opinionVoteBtn").onclick = () => setLapOpinion("vote");
@@ -636,8 +658,8 @@
         turnSlots: [...existingSlots, ...addedSlots],
         turnIndex: nextTurnIndex
       });
-      addMsg("system", `➕ ${nextLap}바퀴 진술 시작! (${addedSlots.map((s) => state.players[s.uid]?.name || "참가자").join(" → ")})`);
-      showBanner(`${nextLap}바퀴 전원 진술 시작`, 2000);
+      pushEntry("statements", { type: "system", text: `➕ ${nextLap}바퀴 진술 시작 (${addedSlots.map((s) => state.players[s.uid]?.name || "참가자").join(" → ")})`, at: Date.now() });
+      showBanner(`${nextLap}바퀴 진술 시작`, 2000);
     }
     document.getElementById("extraLapBtn").onclick = addExtraLap;
     document.getElementById("promptExtraLapBtn").onclick = addExtraLap;
@@ -646,26 +668,26 @@
       const activeIds = getActivePlayers().map(([id]) => id);
       if (activeIds.length < MIN_PLAYERS) return showBanner(`최소 ${MIN_PLAYERS}명 이상이어야 투표할 수 있습니다.`);
       syncMeta({ phase: "voting", votes: {} });
-      addMsg("system", "🗳️ 라이어 지목 투표가 시작되었습니다.");
+      pushEntry("messages", { type: "system", text: "🗳️ 라이어 지목 투표가 시작되었습니다.", at: Date.now() });
     }
     document.getElementById("toVoteBtn").onclick = startVotePhase;
     document.getElementById("promptVoteBtn").onclick = startVotePhase;
 
     document.getElementById("resetRoundBtn").onclick = async () => {
+      if (state.meta.hostId !== myId) return;
+      resetGen += 1;
       promptedLapKey = "";
-      const fresh = {
-        hostId: myId, phase: "waiting", category: getSelectedCategory(), word: "",
-        liarId: null, accusedId: null, turnSlots: [], turnIndex: 0,
-        lapCount: 1, spokenByLap: {}, lapOpinions: {}, votes: {}, winner: ""
-      };
-      state.meta = fresh;
+      const freshMeta = createEmptyMeta(myId, getSelectedCategory(), "");
+      state.meta = freshMeta;
+      state.statements = {};
       state.messages = {};
       if (db) {
-        await set(ref(db, `liarRooms/${roomCode}/meta`), fresh).catch(() => {});
+        await remove(ref(db, `liarRooms/${roomCode}/statements`)).catch(() => {});
         await remove(ref(db, `liarRooms/${roomCode}/messages`)).catch(() => {});
+        await set(ref(db, `liarRooms/${roomCode}/meta`), freshMeta).catch(() => {});
       }
       render();
-      showBanner("방 기록을 초기화했습니다.");
+      showBanner("방을 완전히 초기화했습니다.");
     };
 
     async function pruneGhosts() {
@@ -683,44 +705,53 @@
     document.getElementById("pruneBtn").onclick = pruneGhosts;
     document.getElementById("noticePruneBtn").onclick = pruneGhosts;
 
+    document.getElementById("stmtForm").onsubmit = (e) => {
+      e.preventDefault();
+      const input = document.getElementById("stmtInput");
+      const text = input.value.trim();
+      if (!text) return;
+
+      const activeCount = getActivePlayers().length;
+      if (activeCount < MIN_PLAYERS) return showBanner(`최소 ${MIN_PLAYERS}명 이상 입장해야 합니다.`, 2000);
+      if (state.meta.phase !== "hint") return showBanner("진술 단계가 아닙니다.", 1800);
+
+      const slots = getRoundSlots();
+      const idx = state.meta.turnIndex || 0;
+      const currentSlot = slots[idx];
+      if (!currentSlot) return showBanner("바퀴가 끝났습니다. 방장 결정을 기다리세요.", 2000);
+      if (currentSlot.uid !== myId) return showBanner(`${state.players[currentSlot.uid]?.name || "다른 참가자"}님 차례입니다.`, 1500);
+
+      const spokenByLap = { ...(state.meta.spokenByLap || {}) };
+      const k = lapKey(currentSlot.lap);
+      const lapMap = { ...(spokenByLap[k] || {}) };
+      if (lapMap[myId]) return showBanner("이 바퀴 진술은 이미 마쳤습니다.", 1500);
+
+      input.value = "";
+      lapMap[myId] = true;
+      spokenByLap[k] = lapMap;
+      const me = state.players[myId]?.name || "참가자";
+      pushEntry("statements", { type: "hint", text: `✒️ ${me}: ${text}`, at: Date.now() });
+
+      const nextIdx = idx + 1;
+      if (nextIdx >= slots.length) {
+        syncMeta({ spokenByLap, turnIndex: nextIdx });
+        pushEntry("statements", { type: "system", text: `✅ ${currentSlot.lap}바퀴 완료 — 의견 수렴 중`, at: Date.now() });
+      } else {
+        syncMeta({ spokenByLap, turnIndex: nextIdx });
+      }
+    };
+
     document.getElementById("chatForm").onsubmit = (e) => {
       e.preventDefault();
       const input = document.getElementById("chatInput");
       const text = input.value.trim();
       if (!text) return;
-
       const activeCount = getActivePlayers().length;
-      if (activeCount < MIN_PLAYERS) {
-        return showBanner(`최소 ${MIN_PLAYERS}명 이상 입장해야 게임이 진행됩니다.`, 2000);
-      }
-      if (state.meta.phase !== "hint") {
-        return showBanner("진술 턴일 때만 증언·추리 기록을 남길 수 있습니다.", 1800);
-      }
-
-      const me = state.players[myId]?.name || "참가자";
-      const slots = getRoundSlots();
-      const idx = state.meta.turnIndex || 0;
-      const currentSlot = slots[idx];
-      const spokenByLap = { ...(state.meta.spokenByLap || {}) };
-
-      if (!currentSlot) return showBanner("바퀴가 끝났습니다. 의견을 선택하고 방장 결정을 기다리세요.", 2000);
-      if (currentSlot.uid !== myId) return showBanner(`지금은 ${state.players[currentSlot.uid]?.name || "다른 참가자"}님 차례입니다.`, 1500);
-      const k = lapKey(currentSlot.lap);
-      const lapMap = { ...(spokenByLap[k] || {}) };
-      if (lapMap[myId]) return showBanner(`${currentSlot.lap}바퀴 진술은 이미 마쳤습니다.`, 1500);
-
+      if (activeCount < MIN_PLAYERS) return showBanner(`최소 ${MIN_PLAYERS}명 이상 입장해야 채팅할 수 있습니다.`, 2000);
+      if (state.meta.phase === "waiting") return showBanner("게임 시작 후 채팅할 수 있습니다.", 1800);
       input.value = "";
-      lapMap[myId] = true;
-      spokenByLap[k] = lapMap;
-      addMsg("hint", `✒️ [${currentSlot.lap}바퀴] ${me}: ${text}`);
-
-      const nextIdx = idx + 1;
-      if (nextIdx >= slots.length) {
-        syncMeta({ spokenByLap, turnIndex: nextIdx });
-        addMsg("system", `✅ ${currentSlot.lap}바퀴 전원 진술 완료! 의견을 모은 뒤 방장이 결정합니다.`);
-      } else {
-        syncMeta({ spokenByLap, turnIndex: nextIdx });
-      }
+      const me = state.players[myId]?.name || "참가자";
+      pushEntry("messages", { type: "chat", text: `${me}: ${text}`, at: Date.now() });
     };
 
     async function castVote(targetId) {
@@ -739,13 +770,13 @@
         const isTie = sorted.length > 1 && sorted[0][1] === sorted[1][1];
         if (isTie || !topId) {
           syncMeta({ phase: "ended", winner: "liar" });
-          addMsg("win", `⚖️ 투표 동점! 라이어(${state.players[state.meta.liarId]?.name || "?"}) 승리. 제시어: ${state.meta.word}`);
+          pushEntry("messages", { type: "win", text: `⚖️ 동점! 라이어(${state.players[state.meta.liarId]?.name || "?"}) 승리 · 제시어: ${state.meta.word}`, at: Date.now() });
         } else if (topId === state.meta.liarId) {
           syncMeta({ phase: "defense", accusedId: topId });
-          addMsg("system", `🎯 ${state.players[topId]?.name}님 지목! 마지막 역전 찬스.`);
+          pushEntry("messages", { type: "system", text: `🎯 ${state.players[topId]?.name}님 지목! 마지막 역전 찬스.`, at: Date.now() });
         } else {
           syncMeta({ phase: "ended", winner: "liar" });
-          addMsg("win", `😈 오지목! 라이어(${state.players[state.meta.liarId]?.name}) 승리. 제시어: ${state.meta.word}`);
+          pushEntry("messages", { type: "win", text: `😈 오지목! 라이어(${state.players[state.meta.liarId]?.name}) 승리 · 제시어: ${state.meta.word}`, at: Date.now() });
         }
       }
     }
@@ -761,12 +792,12 @@
       if (guess && guess === ans) {
         if (db) await runTransaction(ref(db, `liarRooms/${roomCode}/players/${myId}/score`), (s) => (s || 0) + 20);
         syncMeta({ phase: "ended", winner: "liar" });
-        addMsg("win", `🔥 역전 성공! 라이어 ${liarName}님 승리. 제시어: ${state.meta.word}`);
+        pushEntry("messages", { type: "win", text: `🔥 역전 성공! 라이어 ${liarName}님 승리 · 제시어: ${state.meta.word}`, at: Date.now() });
       } else {
         const citizens = getActivePlayers().filter(([id]) => id !== myId);
         if (db) for (const [id] of citizens) await runTransaction(ref(db, `liarRooms/${roomCode}/players/${id}/score`), (s) => (s || 0) + 10);
         syncMeta({ phase: "ended", winner: "citizens" });
-        addMsg("win", `🎉 검거 성공! 시민팀 승리. 정답: ${state.meta.word}`);
+        pushEntry("messages", { type: "win", text: `🎉 검거 성공! 시민팀 승리 · 정답: ${state.meta.word}`, at: Date.now() });
       }
     };
 
@@ -795,6 +826,7 @@
       const lapCount = state.meta.lapCount || 1;
       const spokenByLap = state.meta.spokenByLap || {};
       const curLap = currentSlot?.lap || lapCount;
+      const curLapSlots = slots.filter((s) => s.lap === curLap);
       const lapFinished = hasEnough && state.meta.phase === "hint" && slots.length > 0 && turnIdx >= slots.length;
 
       const lapPromptBar = document.getElementById("lapPromptBar");
@@ -810,11 +842,11 @@
         document.getElementById("opinionMoreBtn").className = myOp === "more" ? "btn-mint" : "btn-soft";
         document.getElementById("opinionVoteBtn").className = myOp === "vote" ? "btn-warn" : "btn-soft";
 
-        const key = `${roomCode}:${curLap}:${slots.length}`;
+        const key = `${roomCode}:${resetGen}:${lapCount}:${slots.length}`;
         if (promptedLapKey !== key) {
           promptedLapKey = key;
           showBanner(isHost
-            ? `${lapCount}바퀴 완료! 의견을 보고 [1회 턴 더 돌리기] 또는 [투표해서 라이어 색출]을 누르세요.`
+            ? `${lapCount}바퀴 완료! [1회 턴 더 돌리기] 또는 [투표해서 라이어 색출]을 누르세요.`
             : `${lapCount}바퀴 완료! 의견을 선택해 주세요.`, 3000);
         }
       } else {
@@ -825,23 +857,22 @@
         ? `대기 (${players.length}/${MIN_PLAYERS}명)`
         : `현재 진술: ${currentSlot ? (state.players[currentSlot.uid]?.name || "-") : "완료"}`;
       document.getElementById("lapBadge").textContent = state.meta.phase === "hint" ? `${curLap}바퀴` : "대기";
-      document.getElementById("lapHint").textContent = !hasEnough ? `${MIN_PLAYERS}명 미만 · 잠김` : (state.meta.phase === "hint" ? `${curLap}바퀴 진행` : "진술 턴 외 잠김");
 
       document.getElementById("startGameBtn").disabled = !hasEnough;
       document.getElementById("extraLapBtn").disabled = !hasEnough || state.meta.phase === "waiting" || state.meta.phase === "ended";
       document.getElementById("toVoteBtn").disabled = !hasEnough || state.meta.phase === "waiting" || state.meta.phase === "ended";
 
-      document.getElementById("turnQueueBar").innerHTML = slots.map((s, i) => {
+      document.getElementById("turnQueueBar").innerHTML = curLapSlots.map((s) => {
         const name = state.players[s.uid]?.name || "참가자";
         const done = Boolean(spokenByLap[lapKey(s.lap)]?.[s.uid]);
-        const isCurrent = i === turnIdx && state.meta.phase === "hint" && hasEnough;
+        const isCurrent = currentSlot && s.uid === currentSlot.uid && s.lap === currentSlot.lap && state.meta.phase === "hint" && hasEnough;
         const mark = isCurrent ? "▶" : (done ? "✓" : "·");
         const cls = isCurrent ? "stamp warn" : (done ? "stamp ok" : "stamp");
-        return `<span class="${cls}">${mark} ${s.lap}바퀴 ${name}</span>`;
+        return `<span class="${cls}">${mark} ${name}</span>`;
       }).join("");
 
-      const chatInput = document.getElementById("chatInput");
-      const sendBtn = document.getElementById("sendBtn");
+      const stmtInput = document.getElementById("stmtInput");
+      const stmtSendBtn = document.getElementById("stmtSendBtn");
       const myTurn = Boolean(
         hasEnough &&
         state.meta.phase === "hint" &&
@@ -849,17 +880,24 @@
         currentSlot.uid === myId &&
         !spokenByLap[lapKey(currentSlot.lap)]?.[myId]
       );
-      chatInput.disabled = !myTurn;
-      sendBtn.disabled = !myTurn;
-      if (!hasEnough) {
-        chatInput.placeholder = `최소 ${MIN_PLAYERS}명 입장해야 게임이 진행됩니다 (${players.length}/${MIN_PLAYERS}명)`;
-      } else if (state.meta.phase !== "hint") {
-        chatInput.placeholder = "진술 턴이 아닙니다. 기록이 잠겨 있습니다.";
-      } else if (myTurn) {
-        chatInput.placeholder = `${currentSlot.lap}바퀴 내 차례입니다. 단서 1줄을 입력하세요...`;
-      } else {
-        chatInput.placeholder = currentSlot ? `${state.players[currentSlot.uid]?.name || "다른 사람"}님 진술 대기 중...` : "바퀴 종료 — 방장 결정 대기";
-      }
+      stmtInput.disabled = !myTurn;
+      stmtSendBtn.disabled = !myTurn;
+      stmtInput.placeholder = !hasEnough
+        ? `${players.length}/${MIN_PLAYERS}명 · 진술 잠김`
+        : (state.meta.phase !== "hint"
+          ? "진술 단계가 아닙니다."
+          : (myTurn ? "내 진술 1줄 입력..." : `${state.players[currentSlot?.uid]?.name || "다른 사람"}님 진술 대기 중...`));
+      document.getElementById("stmtHint").textContent = !hasEnough ? "3명 미만 잠김" : (myTurn ? "내 차례" : "대기 중");
+
+      const chatInput = document.getElementById("chatInput");
+      const chatSendBtn = document.getElementById("chatSendBtn");
+      const canChat = hasEnough && state.meta.phase !== "waiting";
+      chatInput.disabled = !canChat;
+      chatSendBtn.disabled = !canChat;
+      chatInput.placeholder = !hasEnough
+        ? `${players.length}/${MIN_PLAYERS}명 · 채팅 잠김`
+        : (state.meta.phase === "waiting" ? "게임 시작 후 채팅 가능" : "추리/잡담 입력...");
+      document.getElementById("chatHint").textContent = !hasEnough ? "3명 미만 잠김" : (canChat ? "활성" : "대기 중");
 
       const isLiar = state.meta.liarId === myId;
       const secretBox = document.getElementById("secretBox");
@@ -872,7 +910,7 @@
         secretRole.className = "stamp";
         secretRole.textContent = "STANDBY";
         secretWord.textContent = "대기 중";
-        secretGuide.textContent = hasEnough ? "방장이 게임을 시작하면 주제와 단서가 열립니다." : `최소 ${MIN_PLAYERS}명 이상 모여야 시작할 수 있습니다.`;
+        secretGuide.textContent = hasEnough ? "방장이 게임을 시작하면 주제와 단서가 열립니다." : `최소 ${MIN_PLAYERS}명 이상 모여야 시작합니다.`;
       } else if (hideSecret) {
         secretRole.className = "stamp warn";
         secretRole.textContent = "REDACTED";
@@ -933,9 +971,19 @@
         board.appendChild(div);
       });
 
+      const stmtBox = document.getElementById("stmtBox");
+      stmtBox.innerHTML = "";
+      Object.values(state.statements || {}).slice(-60).forEach((m) => {
+        const div = document.createElement("div");
+        div.className = `msg ${m.type || ""}`;
+        div.textContent = m.text;
+        stmtBox.appendChild(div);
+      });
+      stmtBox.scrollTop = stmtBox.scrollHeight;
+
       const chatBox = document.getElementById("chatBox");
       chatBox.innerHTML = "";
-      Object.values(state.messages || {}).slice(-80).forEach((m) => {
+      Object.values(state.messages || {}).slice(-60).forEach((m) => {
         const div = document.createElement("div");
         div.className = `msg ${m.type || ""}`;
         div.textContent = m.text;
