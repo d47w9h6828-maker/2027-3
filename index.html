@@ -40,7 +40,7 @@
         linear-gradient(180deg, var(--bg-wood) 0%, var(--bg-room) 100%);
       padding: 14px;
     }
-    .app { max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+    .app { max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
     .dossier {
       background: linear-gradient(180deg, var(--paper) 0%, var(--paper-2) 100%);
       color: var(--ink);
@@ -103,8 +103,8 @@
     .btn-warn { background: #b48234; border-color: #7c561d; color: #fff8ea; }
     .btn-danger { background: #7d1e25; border-color: #4f1015; color: #ffe7e9; }
     .grid-lobby { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
-    .main-grid { display: grid; grid-template-columns: 0.95fr 1fr 1fr; gap: 12px; }
-    @media (max-width: 980px) { .main-grid { grid-template-columns: 1fr; } }
+    .main-grid { display: grid; grid-template-columns: 0.95fr 1.35fr; gap: 12px; }
+    @media (max-width: 860px) { .main-grid { grid-template-columns: 1fr; } }
     .secret-box {
       border-radius: 6px; padding: 18px; text-align: center;
       border: 1px dashed var(--brass);
@@ -116,12 +116,12 @@
     }
     .secret-word { font-family: var(--serif); font-size: 1.65rem; font-weight: 900; margin: 10px 0; letter-spacing: 0.08em; color: #f8efd9; }
     .log-box {
-      height: 290px; overflow-y: auto; display: flex; flex-direction: column; gap: 7px;
+      height: 320px; overflow-y: auto; display: flex; flex-direction: column; gap: 7px;
       padding: 12px; border-radius: 6px; background: #100c09; border: 1px solid var(--line);
     }
-    .msg { padding: 8px 12px; border-radius: 4px; font-size: 0.88rem; background: #1f1914; border: 1px solid rgba(201,155,78,0.18); }
+    .msg { padding: 8px 12px; border-radius: 4px; font-size: 0.9rem; background: #1f1914; border: 1px solid rgba(201,155,78,0.18); }
     .msg.hint { border-left: 3px solid var(--brass); }
-    .msg.system { background: rgba(201, 155, 78, 0.12); border-color: rgba(201, 155, 78, 0.35); color: #edd39c; font-family: var(--serif); font-size: 0.82rem; }
+    .msg.system { background: rgba(201, 155, 78, 0.12); border-color: rgba(201, 155, 78, 0.35); color: #edd39c; font-family: var(--serif); font-size: 0.84rem; }
     .msg.win { background: rgba(36, 75, 58, 0.36); border-color: rgba(143, 211, 179, 0.45); color: #bfe8d4; font-weight: 700; }
     .player-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 9px; }
     .p-card {
@@ -134,31 +134,71 @@
       background: rgba(143, 36, 44, 0.12); border: 1px solid var(--crimson); color: var(--crimson);
       display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
     }
-    .lap-prompt {
-      margin-bottom: 12px; padding: 13px 16px; border-radius: 6px;
-      background: rgba(201, 155, 78, 0.16); border: 1px solid var(--brass); color: #f6dfad;
-      display: flex; flex-direction: column; gap: 10px;
-    }
     .case-bar { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--line); }
     .banner {
       position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
-      z-index: 999; padding: 12px 22px; border-radius: 4px; font-family: var(--serif); font-weight: 800;
+      z-index: 1100; padding: 12px 22px; border-radius: 4px; font-family: var(--serif); font-weight: 800;
       background: #f3ead8; color: var(--crimson); border: 2px solid var(--crimson);
       box-shadow: 0 16px 36px rgba(0,0,0,0.65);
       display: none; text-align: center; max-width: 92vw;
     }
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 1050;
+      background: rgba(8, 6, 5, 0.72);
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-card {
+      width: 100%; max-width: 440px;
+      background: linear-gradient(180deg, var(--paper) 0%, var(--paper-2) 100%);
+      color: var(--ink);
+      border: 2px solid var(--brass);
+      border-radius: 10px;
+      padding: 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .modal-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .hidden { display: none !important; }
   </style>
 </head>
 <body>
   <div id="banner" class="banner"></div>
 
+  <div id="lapModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div>
+        <div class="chapter-tag">LAP COMPLETE</div>
+        <h3 id="lapModalTitle">1바퀴 진술이 끝났습니다!</h3>
+        <div style="font-size:0.86rem;color:var(--muted);margin-top:4px;">
+          원하는 선택을 눌러주세요. 더 많이 나온 쪽으로 진행됩니다.
+        </div>
+      </div>
+      <div class="between">
+        <span id="lapVoteCountBadge" class="stamp warn">1회 더: 0 · 투표: 0</span>
+        <span id="lapVotedProgress" class="stamp">참여: 0/0</span>
+      </div>
+      <div class="modal-choices">
+        <button id="modalMoreBtn" class="btn-soft" type="button">🔄 1회 턴 더 돌기</button>
+        <button id="modalVoteBtn" class="btn-soft" type="button">🗳️ 바로 투표</button>
+      </div>
+      <div id="modalTieBox" class="hidden" style="padding-top:10px;border-top:1px dashed rgba(74,55,38,0.35);">
+        <div style="font-size:0.82rem;font-weight:700;color:var(--crimson);margin-bottom:8px;">
+          동점입니다! 방장이 진행 방식을 정해주세요.
+        </div>
+        <div class="modal-choices">
+          <button id="tieMoreBtn" class="btn-mint" type="button">1회 턴 더 돌기</button>
+          <button id="tieVoteBtn" class="btn-warn" type="button">바로 투표</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="app">
     <header class="dossier between">
       <div>
         <div class="chapter-tag">CHAPTER IV · THE PARLOR OF SUSPECTS</div>
         <h1>🕵️ 라이어게임</h1>
-        <div style="font-size:0.84rem;color:var(--muted);">최소 3명 · 1바퀴 진술 후 의견 수렴 → 방장 결정으로 1바퀴 더 → 지목 투표</div>
+        <div style="font-size:0.84rem;color:var(--muted);">최소 3명 · 1바퀴 진술 후 다수결 팝업(1회 더 / 바로 투표) · 지목 투표</div>
       </div>
       <div class="row">
         <span id="connBadge" class="stamp">기록 확인중</span>
@@ -198,24 +238,6 @@
     </section>
 
     <section id="gameView" class="hidden">
-      <div id="lapPromptBar" class="lap-prompt hidden">
-        <div class="between">
-          <div>
-            <strong style="font-family:var(--serif);">🔔 한 바퀴 진술 완료! 라이어를 찾으셨나요?</strong>
-            <span id="lapPromptSummary" class="stamp warn" style="margin-left:8px;">1회 더: 0 · 바로 투표: 0</span>
-          </div>
-          <div class="row">
-            <button id="opinionMoreBtn" class="btn-soft" type="button" style="padding:6px 11px;">1회 더 진술</button>
-            <button id="opinionVoteBtn" class="btn-soft" type="button" style="padding:6px 11px;">바로 투표</button>
-          </div>
-        </div>
-        <div id="hostLapDecideRow" class="row hidden">
-          <span style="font-size:0.84rem;color:var(--light-muted);">방장 결정:</span>
-          <button id="promptExtraLapBtn" class="btn-mint" type="button" style="padding:7px 12px;">1회 턴 더 돌리기</button>
-          <button id="promptVoteBtn" class="btn-warn" type="button" style="padding:7px 12px;">투표해서 라이어 색출</button>
-        </div>
-      </div>
-
       <div class="panel-dark" style="margin-bottom:12px;">
         <div class="between">
           <div class="row">
@@ -246,7 +268,7 @@
             <input id="hostCustomWordInput" class="word-sync" placeholder="직접 제시어 입력(기타)" style="min-width:190px;flex:1;max-width:280px;" />
             <button id="applyCaseBtn" class="btn-warn" type="button">적용</button>
           </div>
-          <span id="caseStatusHint" style="font-size:0.78rem;color:var(--light-muted);">3명 이상 필요 · 진술 창과 채팅창 분리</span>
+          <span id="caseStatusHint" style="font-size:0.78rem;color:var(--light-muted);">3명 이상 필요 · 진술 턴 외 입력 차단</span>
         </div>
       </div>
 
@@ -275,25 +297,13 @@
 
         <div class="panel-dark">
           <div class="between" style="margin-bottom:8px;">
-            <strong style="font-family:var(--serif);">🎤 진술 창 (턴제 1회)</strong>
+            <strong style="font-family:var(--serif);">🎤 진술창</strong>
             <span id="stmtHint" style="font-size:0.78rem;color:var(--light-muted);">3명 이상 · 내 턴만 입력</span>
           </div>
           <div id="stmtBox" class="log-box"></div>
           <form id="stmtForm" class="row" style="margin-top:8px;">
             <input id="stmtInput" placeholder="3명 이상 입장 후 내 진술 턴에 입력..." style="flex:1;" autocomplete="off" disabled />
             <button id="stmtSendBtn" class="btn-primary" type="submit" disabled>진술</button>
-          </form>
-        </div>
-
-        <div class="panel-dark">
-          <div class="between" style="margin-bottom:8px;">
-            <strong style="font-family:var(--serif);">💬 추리 채팅창</strong>
-            <span id="chatHint" style="font-size:0.78rem;color:var(--light-muted);">3명 이상 · 게임 중 대화</span>
-          </div>
-          <div id="chatBox" class="log-box"></div>
-          <form id="chatForm" class="row" style="margin-top:8px;">
-            <input id="chatInput" placeholder="3명 이상 입장 후 추리 대화..." style="flex:1;" autocomplete="off" disabled />
-            <button id="chatSendBtn" class="btn-soft" type="submit" disabled>전송</button>
           </form>
         </div>
       </div>
@@ -368,8 +378,8 @@
     let heartbeat = null;
     let unsubRoom = null;
     let dismissedGhostKey = "";
-    let promptedLapKey = "";
     let resetGen = 0;
+    let resolvingLapKey = "";
 
     function createEmptyMeta(hostId = null, category = "음식", word = "") {
       return {
@@ -390,12 +400,7 @@
       };
     }
 
-    let state = {
-      meta: createEmptyMeta(),
-      players: {},
-      statements: {},
-      messages: {}
-    };
+    let state = { meta: createEmptyMeta(), players: {}, statements: {} };
 
     let bus = new BroadcastChannel("mideum_liar_" + roomCode);
     const bannerEl = document.getElementById("banner");
@@ -473,11 +478,11 @@
       if (db) update(ref(db, `liarRooms/${roomCode}/meta`), patch);
       else bus.postMessage({ state });
     }
-    function pushEntry(path, entry) {
-      if (db) push(ref(db, `liarRooms/${roomCode}/${path}`), entry);
+    function addStmt(type, text) {
+      const entry = { type, text, at: Date.now() };
+      if (db) push(ref(db, `liarRooms/${roomCode}/statements`), entry);
       else {
-        state[path] = state[path] || {};
-        state[path]["m_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5)] = entry;
+        state.statements["s_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5)] = entry;
         bus.postMessage({ state });
         render();
       }
@@ -493,7 +498,6 @@
         state.meta.turnSlots = normalizeSlots(state.meta.turnSlots);
         state.players = val.players || {};
         state.statements = val.statements || {};
-        state.messages = val.messages || {};
         const activeIds = getActivePlayers().map(([id]) => id);
         if (joined && activeIds.length && (!state.meta.hostId || !activeIds.includes(state.meta.hostId))) {
           await update(ref(db, `liarRooms/${roomCode}/meta`), { hostId: myId }).catch(() => {});
@@ -517,20 +521,18 @@
       clearInterval(heartbeat);
       const remaining = Object.keys(state.players || {}).filter((id) => id !== myId);
       document.getElementById("stmtInput").disabled = true;
-      document.getElementById("chatInput").disabled = true;
       if (db && joined) {
         await remove(ref(db, `liarRooms/${roomCode}/players/${myId}`)).catch(() => {});
-        if (remaining.length === 0) {
-          await remove(ref(db, `liarRooms/${roomCode}`)).catch(() => {});
-        }
+        if (remaining.length === 0) await remove(ref(db, `liarRooms/${roomCode}`)).catch(() => {});
       } else {
         delete state.players[myId];
         bus.postMessage({ state });
       }
-      state = { meta: createEmptyMeta(), players: {}, statements: {}, messages: {} };
+      state = { meta: createEmptyMeta(), players: {}, statements: {} };
       joined = false;
       dismissedGhostKey = "";
-      promptedLapKey = "";
+      resolvingLapKey = "";
+      document.getElementById("lapModal").classList.add("hidden");
       document.getElementById("leaveBtn").classList.add("hidden");
       document.getElementById("gameView").classList.add("hidden");
       document.getElementById("lobbyView").classList.remove("hidden");
@@ -558,7 +560,7 @@
 
       joined = true;
       dismissedGhostKey = "";
-      promptedLapKey = "";
+      resolvingLapKey = "";
       attachBus();
       const playerObj = { name, score: 0, lastSeen: Date.now() };
 
@@ -569,9 +571,7 @@
         await set(pRef, playerObj);
         await runTransaction(ref(db, `liarRooms/${roomCode}/meta`), (cur) => {
           const othersAlive = Object.entries(state.players || {}).some(([id, p]) => id !== myId && isAlive(id, p));
-          if (!cur || !cur.hostId || !othersAlive) {
-            return createEmptyMeta(myId, initCat, initWord || "");
-          }
+          if (!cur || !cur.hostId || !othersAlive) return createEmptyMeta(myId, initCat, initWord || "");
           return cur;
         });
       } else {
@@ -592,7 +592,7 @@
       const nextWord = customWord || pool[Math.floor(Math.random() * pool.length)];
       syncMeta({ category: categoryLabel, word: nextWord });
       document.getElementById("caseStatusHint").textContent = `적용됨: [${categoryLabel}]`;
-      pushEntry("messages", { type: "system", text: `📌 주제가 [${categoryLabel}]로 설정되었습니다.`, at: Date.now() });
+      addStmt("system", `📌 주제가 [${categoryLabel}]로 설정되었습니다.`);
       showBanner(`주제 적용: ${categoryLabel}`, 1800);
     };
 
@@ -609,21 +609,50 @@
       const liarId = activeIds[Math.floor(Math.random() * activeIds.length)];
       const turnSlots = shuffleIds(activeIds).map((uid) => ({ uid, lap: 1 }));
       syncWordInputs("");
-      promptedLapKey = "";
+      resolvingLapKey = "";
 
-      if (db) {
-        await remove(ref(db, `liarRooms/${roomCode}/statements`)).catch(() => {});
-        await remove(ref(db, `liarRooms/${roomCode}/messages`)).catch(() => {});
-      }
+      if (db) await remove(ref(db, `liarRooms/${roomCode}/statements`)).catch(() => {});
       state.statements = {};
-      state.messages = {};
 
       syncMeta({
         phase: "hint", category, word, liarId, accusedId: null,
         turnSlots, turnIndex: 0, lapCount: 1, spokenByLap: {}, lapOpinions: {}, votes: {}, winner: ""
       });
-      pushEntry("statements", { type: "system", text: `🎲 1바퀴 진술 시작 (${activeIds.length}명)`, at: Date.now() });
+      addStmt("system", `🎲 1바퀴 진술 시작 (${activeIds.length}명)`);
     };
+
+    function addExtraLap() {
+      const activeIds = getActivePlayers().map(([id]) => id);
+      if (activeIds.length < MIN_PLAYERS) return showBanner(`최소 ${MIN_PLAYERS}명 이상이어야 추가 진술이 가능합니다.`);
+      const nextLap = (state.meta.lapCount || 1) + 1;
+      const existingSlots = getRoundSlots();
+      const addedSlots = shuffleIds(activeIds).map((uid) => ({ uid, lap: nextLap }));
+      const wasDone = state.meta.phase === "hint" && (state.meta.turnIndex || 0) >= existingSlots.length;
+      const nextTurnIndex = wasDone ? existingSlots.length : (state.meta.turnIndex || 0);
+      resolvingLapKey = "";
+
+      syncMeta({
+        phase: "hint",
+        lapCount: nextLap,
+        turnSlots: [...existingSlots, ...addedSlots],
+        turnIndex: nextTurnIndex
+      });
+      addStmt("system", `➕ ${nextLap}바퀴 진술 시작 (${addedSlots.map((s) => state.players[s.uid]?.name || "참가자").join(" → ")})`);
+      showBanner(`${nextLap}바퀴 진술 시작`, 2000);
+    }
+
+    function startVotePhase() {
+      const activeIds = getActivePlayers().map(([id]) => id);
+      if (activeIds.length < MIN_PLAYERS) return showBanner(`최소 ${MIN_PLAYERS}명 이상이어야 투표할 수 있습니다.`);
+      resolvingLapKey = "";
+      syncMeta({ phase: "voting", votes: {} });
+      addStmt("system", "🗳️ 라이어 지목 투표가 시작되었습니다.");
+    }
+
+    document.getElementById("extraLapBtn").onclick = () => { if (state.meta.hostId === myId) addExtraLap(); };
+    document.getElementById("toVoteBtn").onclick = () => { if (state.meta.hostId === myId) startVotePhase(); };
+    document.getElementById("tieMoreBtn").onclick = () => { if (state.meta.hostId === myId) addExtraLap(); };
+    document.getElementById("tieVoteBtn").onclick = () => { if (state.meta.hostId === myId) startVotePhase(); };
 
     async function setLapOpinion(choice) {
       if (!joined) return;
@@ -636,54 +665,20 @@
         bus.postMessage({ state });
         render();
       }
-      showBanner(choice === "more" ? "의견: 1회 더 진술" : "의견: 바로 투표", 1500);
+      showBanner(choice === "more" ? "선택: 1회 턴 더 돌기" : "선택: 바로 투표", 1400);
     }
-    document.getElementById("opinionMoreBtn").onclick = () => setLapOpinion("more");
-    document.getElementById("opinionVoteBtn").onclick = () => setLapOpinion("vote");
-
-    function addExtraLap() {
-      if (state.meta.hostId !== myId) return;
-      const activeIds = getActivePlayers().map(([id]) => id);
-      if (activeIds.length < MIN_PLAYERS) return showBanner(`최소 ${MIN_PLAYERS}명 이상이어야 추가 진술이 가능합니다.`);
-      const nextLap = (state.meta.lapCount || 1) + 1;
-      const existingSlots = getRoundSlots();
-      const addedSlots = shuffleIds(activeIds).map((uid) => ({ uid, lap: nextLap }));
-      const wasDone = state.meta.phase === "hint" && (state.meta.turnIndex || 0) >= existingSlots.length;
-      const nextTurnIndex = wasDone ? existingSlots.length : (state.meta.turnIndex || 0);
-      promptedLapKey = "";
-
-      syncMeta({
-        phase: "hint",
-        lapCount: nextLap,
-        turnSlots: [...existingSlots, ...addedSlots],
-        turnIndex: nextTurnIndex
-      });
-      pushEntry("statements", { type: "system", text: `➕ ${nextLap}바퀴 진술 시작 (${addedSlots.map((s) => state.players[s.uid]?.name || "참가자").join(" → ")})`, at: Date.now() });
-      showBanner(`${nextLap}바퀴 진술 시작`, 2000);
-    }
-    document.getElementById("extraLapBtn").onclick = addExtraLap;
-    document.getElementById("promptExtraLapBtn").onclick = addExtraLap;
-
-    function startVotePhase() {
-      const activeIds = getActivePlayers().map(([id]) => id);
-      if (activeIds.length < MIN_PLAYERS) return showBanner(`최소 ${MIN_PLAYERS}명 이상이어야 투표할 수 있습니다.`);
-      syncMeta({ phase: "voting", votes: {} });
-      pushEntry("messages", { type: "system", text: "🗳️ 라이어 지목 투표가 시작되었습니다.", at: Date.now() });
-    }
-    document.getElementById("toVoteBtn").onclick = startVotePhase;
-    document.getElementById("promptVoteBtn").onclick = startVotePhase;
+    document.getElementById("modalMoreBtn").onclick = () => setLapOpinion("more");
+    document.getElementById("modalVoteBtn").onclick = () => setLapOpinion("vote");
 
     document.getElementById("resetRoundBtn").onclick = async () => {
       if (state.meta.hostId !== myId) return;
       resetGen += 1;
-      promptedLapKey = "";
+      resolvingLapKey = "";
       const freshMeta = createEmptyMeta(myId, getSelectedCategory(), "");
       state.meta = freshMeta;
       state.statements = {};
-      state.messages = {};
       if (db) {
         await remove(ref(db, `liarRooms/${roomCode}/statements`)).catch(() => {});
-        await remove(ref(db, `liarRooms/${roomCode}/messages`)).catch(() => {});
         await set(ref(db, `liarRooms/${roomCode}/meta`), freshMeta).catch(() => {});
       }
       render();
@@ -718,7 +713,7 @@
       const slots = getRoundSlots();
       const idx = state.meta.turnIndex || 0;
       const currentSlot = slots[idx];
-      if (!currentSlot) return showBanner("바퀴가 끝났습니다. 방장 결정을 기다리세요.", 2000);
+      if (!currentSlot) return showBanner("바퀴가 끝났습니다. 팝업에서 선택해 주세요.", 2000);
       if (currentSlot.uid !== myId) return showBanner(`${state.players[currentSlot.uid]?.name || "다른 참가자"}님 차례입니다.`, 1500);
 
       const spokenByLap = { ...(state.meta.spokenByLap || {}) };
@@ -730,28 +725,15 @@
       lapMap[myId] = true;
       spokenByLap[k] = lapMap;
       const me = state.players[myId]?.name || "참가자";
-      pushEntry("statements", { type: "hint", text: `✒️ ${me}: ${text}`, at: Date.now() });
+      addStmt("hint", `✒️ ${me}: ${text}`);
 
       const nextIdx = idx + 1;
       if (nextIdx >= slots.length) {
         syncMeta({ spokenByLap, turnIndex: nextIdx });
-        pushEntry("statements", { type: "system", text: `✅ ${currentSlot.lap}바퀴 완료 — 의견 수렴 중`, at: Date.now() });
+        addStmt("system", `✅ ${currentSlot.lap}바퀴 완료 — 선택 팝업 진행 중`);
       } else {
         syncMeta({ spokenByLap, turnIndex: nextIdx });
       }
-    };
-
-    document.getElementById("chatForm").onsubmit = (e) => {
-      e.preventDefault();
-      const input = document.getElementById("chatInput");
-      const text = input.value.trim();
-      if (!text) return;
-      const activeCount = getActivePlayers().length;
-      if (activeCount < MIN_PLAYERS) return showBanner(`최소 ${MIN_PLAYERS}명 이상 입장해야 채팅할 수 있습니다.`, 2000);
-      if (state.meta.phase === "waiting") return showBanner("게임 시작 후 채팅할 수 있습니다.", 1800);
-      input.value = "";
-      const me = state.players[myId]?.name || "참가자";
-      pushEntry("messages", { type: "chat", text: `${me}: ${text}`, at: Date.now() });
     };
 
     async function castVote(targetId) {
@@ -770,13 +752,13 @@
         const isTie = sorted.length > 1 && sorted[0][1] === sorted[1][1];
         if (isTie || !topId) {
           syncMeta({ phase: "ended", winner: "liar" });
-          pushEntry("messages", { type: "win", text: `⚖️ 동점! 라이어(${state.players[state.meta.liarId]?.name || "?"}) 승리 · 제시어: ${state.meta.word}`, at: Date.now() });
+          addStmt("win", `⚖️ 동점! 라이어(${state.players[state.meta.liarId]?.name || "?"}) 승리 · 제시어: ${state.meta.word}`);
         } else if (topId === state.meta.liarId) {
           syncMeta({ phase: "defense", accusedId: topId });
-          pushEntry("messages", { type: "system", text: `🎯 ${state.players[topId]?.name}님 지목! 마지막 역전 찬스.`, at: Date.now() });
+          addStmt("system", `🎯 ${state.players[topId]?.name}님 지목! 마지막 역전 찬스.`);
         } else {
           syncMeta({ phase: "ended", winner: "liar" });
-          pushEntry("messages", { type: "win", text: `😈 오지목! 라이어(${state.players[state.meta.liarId]?.name}) 승리 · 제시어: ${state.meta.word}`, at: Date.now() });
+          addStmt("win", `😈 오지목! 라이어(${state.players[state.meta.liarId]?.name}) 승리 · 제시어: ${state.meta.word}`);
         }
       }
     }
@@ -792,12 +774,12 @@
       if (guess && guess === ans) {
         if (db) await runTransaction(ref(db, `liarRooms/${roomCode}/players/${myId}/score`), (s) => (s || 0) + 20);
         syncMeta({ phase: "ended", winner: "liar" });
-        pushEntry("messages", { type: "win", text: `🔥 역전 성공! 라이어 ${liarName}님 승리 · 제시어: ${state.meta.word}`, at: Date.now() });
+        addStmt("win", `🔥 역전 성공! 라이어 ${liarName}님 승리 · 제시어: ${state.meta.word}`);
       } else {
         const citizens = getActivePlayers().filter(([id]) => id !== myId);
         if (db) for (const [id] of citizens) await runTransaction(ref(db, `liarRooms/${roomCode}/players/${id}/score`), (s) => (s || 0) + 10);
         syncMeta({ phase: "ended", winner: "citizens" });
-        pushEntry("messages", { type: "win", text: `🎉 검거 성공! 시민팀 승리 · 정답: ${state.meta.word}`, at: Date.now() });
+        addStmt("win", `🎉 검거 성공! 시민팀 승리 · 정답: ${state.meta.word}`);
       }
     };
 
@@ -805,6 +787,7 @@
 
     function render() {
       const players = getActivePlayers();
+      const activeIds = players.map(([id]) => id);
       const hasEnough = players.length >= MIN_PLAYERS;
       const deadIds = getDeadIds();
       document.getElementById("playerCount").textContent = players.length;
@@ -829,28 +812,42 @@
       const curLapSlots = slots.filter((s) => s.lap === curLap);
       const lapFinished = hasEnough && state.meta.phase === "hint" && slots.length > 0 && turnIdx >= slots.length;
 
-      const lapPromptBar = document.getElementById("lapPromptBar");
+      const lapModal = document.getElementById("lapModal");
       if (joined && lapFinished) {
-        lapPromptBar.classList.remove("hidden");
-        document.getElementById("hostLapDecideRow").classList.toggle("hidden", !isHost);
+        lapModal.classList.remove("hidden");
+        document.getElementById("lapModalTitle").textContent = `${lapCount}바퀴 진술이 끝났습니다!`;
         const opinions = state.meta.lapOpinions?.[lapKey(lapCount)] || {};
-        const moreCount = Object.values(opinions).filter((v) => v === "more").length;
-        const voteCount = Object.values(opinions).filter((v) => v === "vote").length;
-        document.getElementById("lapPromptSummary").textContent = `1회 더: ${moreCount} · 바로 투표: ${voteCount}`;
+        const moreCount = activeIds.filter((id) => opinions[id] === "more").length;
+        const voteCount = activeIds.filter((id) => opinions[id] === "vote").length;
+        const votedTotal = activeIds.filter((id) => opinions[id] === "more" || opinions[id] === "vote").length;
+
+        document.getElementById("lapVoteCountBadge").textContent = `1회 더: ${moreCount} · 투표: ${voteCount}`;
+        document.getElementById("lapVotedProgress").textContent = `참여: ${votedTotal}/${activeIds.length}`;
 
         const myOp = opinions[myId];
-        document.getElementById("opinionMoreBtn").className = myOp === "more" ? "btn-mint" : "btn-soft";
-        document.getElementById("opinionVoteBtn").className = myOp === "vote" ? "btn-warn" : "btn-soft";
+        document.getElementById("modalMoreBtn").className = myOp === "more" ? "btn-mint" : "btn-soft";
+        document.getElementById("modalVoteBtn").className = myOp === "vote" ? "btn-warn" : "btn-soft";
 
-        const key = `${roomCode}:${resetGen}:${lapCount}:${slots.length}`;
-        if (promptedLapKey !== key) {
-          promptedLapKey = key;
-          showBanner(isHost
-            ? `${lapCount}바퀴 완료! [1회 턴 더 돌리기] 또는 [투표해서 라이어 색출]을 누르세요.`
-            : `${lapCount}바퀴 완료! 의견을 선택해 주세요.`, 3000);
+        const isTie = votedTotal === activeIds.length && moreCount === voteCount;
+        document.getElementById("modalTieBox").classList.toggle("hidden", !(isHost && isTie));
+
+        const resolveKey = `${resetGen}:${lapCount}:${votedTotal}:${moreCount}:${voteCount}`;
+        if (isHost && resolvingLapKey !== resolveKey) {
+          const half = activeIds.length / 2;
+          if (moreCount > half) {
+            resolvingLapKey = resolveKey;
+            addExtraLap();
+          } else if (voteCount > half) {
+            resolvingLapKey = resolveKey;
+            startVotePhase();
+          } else if (votedTotal === activeIds.length && moreCount !== voteCount) {
+            resolvingLapKey = resolveKey;
+            if (moreCount > voteCount) addExtraLap();
+            else startVotePhase();
+          }
         }
       } else {
-        lapPromptBar.classList.add("hidden");
+        lapModal.classList.add("hidden");
       }
 
       document.getElementById("turnBadge").textContent = !hasEnough
@@ -888,16 +885,6 @@
           ? "진술 단계가 아닙니다."
           : (myTurn ? "내 진술 1줄 입력..." : `${state.players[currentSlot?.uid]?.name || "다른 사람"}님 진술 대기 중...`));
       document.getElementById("stmtHint").textContent = !hasEnough ? "3명 미만 잠김" : (myTurn ? "내 차례" : "대기 중");
-
-      const chatInput = document.getElementById("chatInput");
-      const chatSendBtn = document.getElementById("chatSendBtn");
-      const canChat = hasEnough && state.meta.phase !== "waiting";
-      chatInput.disabled = !canChat;
-      chatSendBtn.disabled = !canChat;
-      chatInput.placeholder = !hasEnough
-        ? `${players.length}/${MIN_PLAYERS}명 · 채팅 잠김`
-        : (state.meta.phase === "waiting" ? "게임 시작 후 채팅 가능" : "추리/잡담 입력...");
-      document.getElementById("chatHint").textContent = !hasEnough ? "3명 미만 잠김" : (canChat ? "활성" : "대기 중");
 
       const isLiar = state.meta.liarId === myId;
       const secretBox = document.getElementById("secretBox");
@@ -973,23 +960,13 @@
 
       const stmtBox = document.getElementById("stmtBox");
       stmtBox.innerHTML = "";
-      Object.values(state.statements || {}).slice(-60).forEach((m) => {
+      Object.values(state.statements || {}).slice(-80).forEach((m) => {
         const div = document.createElement("div");
         div.className = `msg ${m.type || ""}`;
         div.textContent = m.text;
         stmtBox.appendChild(div);
       });
       stmtBox.scrollTop = stmtBox.scrollHeight;
-
-      const chatBox = document.getElementById("chatBox");
-      chatBox.innerHTML = "";
-      Object.values(state.messages || {}).slice(-60).forEach((m) => {
-        const div = document.createElement("div");
-        div.className = `msg ${m.type || ""}`;
-        div.textContent = m.text;
-        chatBox.appendChild(div);
-      });
-      chatBox.scrollTop = chatBox.scrollHeight;
     }
   </script>
 </body>
