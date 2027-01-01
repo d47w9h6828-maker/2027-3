@@ -307,7 +307,8 @@
       getDatabase, ref, set, push, onValue, update, runTransaction, remove, onDisconnect
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
 
-    const STALE_MS = 20000;
+    const STALE_MS = 45000;
+    const HEARTBEAT_MS = 8000;
     const WORD_BANK = {
       "음식": ["붕어빵", "호빵", "군고구마", "핫초코", "비빔밥", "떡볶이", "김치찌개"],
       "성경인물": ["다윗", "모세", "에스더", "다니엘", "바울", "룻", "요셉"],
@@ -422,6 +423,27 @@
       return Object.entries(state.players || {}).filter(([id, p]) => !isAlive(id, p)).map(([id]) => id).sort();
     }
 
+    function normalizeSlots(rawSlots) {
+      const list = Array.isArray(rawSlots)
+        ? rawSlots
+        : (rawSlots && typeof rawSlots === "object" ? Object.values(rawSlots) : []);
+      return list
+        .map((s) => (s && typeof s === "object" && s.uid ? { uid: String(s.uid), lap: Number(s.lap) || 1 } : null))
+        .filter(Boolean);
+    }
+
+    function getRoundSlots() {
+      const slots = normalizeSlots(state.meta.turnSlots);
+      if (state.meta.phase !== "hint") return slots;
+      const players = state.players || {};
+      // 게임 진행 중에는 일시적인 하트비트 지연으로 슬롯이 통째로 날아가지 않도록 유지
+      return slots.filter((s) => Boolean(players[s.uid]));
+    }
+
+    function lapKey(lap) {
+      return `lap_${Number(lap) || 1}`;
+    }
+
     function attachBus() {
       bus.close();
       bus = new BroadcastChannel("mideum_liar_" + roomCode);
@@ -451,6 +473,7 @@
       unsubRoom = onValue(ref(db, `liarRooms/${roomCode}`), async (snap) => {
         const val = snap.val() || {};
         state.meta = { ...state.meta, ...(val.meta || {}) };
+        state.meta.turnSlots = normalizeSlots(state.meta.turnSlots);
         state.players = val.players || {};
         state.messages = val.messages || {};
         const activeIds = getActivePlayers().map(([id]) => id);
@@ -470,7 +493,7 @@
         else if (state.players[myId]) state.players[myId].lastSeen = ts;
       };
       beat();
-      heartbeat = setInterval(beat, 10000);
+      heartbeat = setInterval(beat, HEARTBEAT_MS);
     }
 
     async function leaveRoom() {
@@ -597,9 +620,9 @@
       const activeIds = getActivePlayers().map(([id]) => id);
       if (activeIds.length < 2) return showBanner("추가 진술을 돌릴 인원이 부족합니다.");
       const nextLap = (state.meta.lapCount || 1) + 1;
-      const existingSlots = (state.meta.turnSlots || []).filter((s) => isAlive(s.uid, state.players[s.uid]));
+      const existingSlots = getRoundSlots();
       const addedSlots = shuffleIds(activeIds).map((uid) => ({ uid, lap: nextLap }));
-      const wasDone = state.meta.phase === "hint" && state.meta.turnIndex >= existingSlots.length;
+      const wasDone = state.meta.phase === "hint" && (state.meta.turnIndex || 0) >= existingSlots.length;
       const nextTurnIndex = wasDone ? existingSlots.length : (state.meta.turnIndex || 0);
       promptedLapKey = "";
 
@@ -617,7 +640,7 @@
 
     document.getElementById("reshuffleBtn").onclick = () => {
       if (state.meta.hostId !== myId) return;
-      const slots = (state.meta.turnSlots || []).filter((s) => isAlive(s.uid, state.players[s.uid]));
+      const slots = getRoundSlots();
       if (!slots.length) return showBanner("순서를 섞을 인원이 부족합니다.");
       const idx = Math.min(state.meta.turnIndex || 0, slots.length - 1);
       const curLap = slots[idx]?.lap || state.meta.lapCount || 1;
@@ -627,8 +650,9 @@
       const reshuffled = shuffleIds(remainingSameLap).map((uid) => ({ uid, lap: curLap }));
       const nextSlots = [...past, ...reshuffled, ...laterLaps];
       const spokenByLap = { ...(state.meta.spokenByLap || {}) };
-      spokenByLap[curLap] = {};
-      past.forEach((s) => { if (s.lap === curLap) spokenByLap[curLap][s.uid] = true; });
+      const k = lapKey(curLap);
+      spokenByLap[k] = {};
+      past.forEach((s) => { if (s.lap === curLap) spokenByLap[k][s.uid] = true; });
 
       syncMeta({ turnSlots: nextSlots, spokenByLap });
       addMsg("system", `🔀 ${curLap}바퀴 남은 진술 순서를 다시 섞었습니다.`);
@@ -669,7 +693,7 @@
       if (!text) return;
 
       const me = state.players[myId]?.name || "참가자";
-      const slots = (state.meta.turnSlots || []).filter((s) => isAlive(s.uid, state.players[s.uid]));
+      const slots = getRoundSlots();
       const idx = state.meta.turnIndex || 0;
       const currentSlot = slots[idx];
       const spokenByLap = { ...(state.meta.spokenByLap || {}) };
@@ -677,12 +701,13 @@
       if (state.meta.phase === "hint") {
         if (!currentSlot) return showBanner("진술 바퀴가 끝났습니다. 방장이 추가 바퀴나 투표를 진행하세요.", 2000);
         if (currentSlot.uid !== myId) return showBanner(`지금은 ${state.players[currentSlot.uid]?.name || "다른 참가자"}님 차례입니다.`, 1500);
-        const lapMap = { ...(spokenByLap[currentSlot.lap] || {}) };
+        const k = lapKey(currentSlot.lap);
+        const lapMap = { ...(spokenByLap[k] || {}) };
         if (lapMap[myId]) return showBanner(`${currentSlot.lap}바퀴 진술은 이미 마쳤습니다.`, 1500);
 
         input.value = "";
         lapMap[myId] = true;
-        spokenByLap[currentSlot.lap] = lapMap;
+        spokenByLap[k] = lapMap;
         addMsg("hint", `✒️ [${currentSlot.lap}바퀴 · ${idx + 1}/${slots.length}] ${me}: ${text}`);
 
         const nextIdx = idx + 1;
@@ -766,13 +791,13 @@
       document.getElementById("roundBadge").textContent = `${state.meta.round || 0}장`;
       document.getElementById("categoryBadge").textContent = `주제: ${state.meta.category || "-"}`;
 
-      const slots = (state.meta.turnSlots || []).filter((s) => isAlive(s.uid, state.players[s.uid]));
+      const slots = getRoundSlots();
       const turnIdx = state.meta.turnIndex || 0;
       const currentSlot = slots[turnIdx];
       const lapCount = state.meta.lapCount || 1;
       const spokenByLap = state.meta.spokenByLap || {};
       const curLap = currentSlot?.lap || lapCount;
-      const curLapSpoken = Object.keys(spokenByLap[curLap] || {}).length;
+      const curLapSpoken = Object.keys(spokenByLap[lapKey(curLap)] || {}).length;
       const lapFinished = state.meta.phase === "hint" && slots.length > 0 && turnIdx >= slots.length;
 
       const lapPromptBar = document.getElementById("lapPromptBar");
@@ -795,7 +820,7 @@
 
       document.getElementById("turnQueueBar").innerHTML = slots.map((s, i) => {
         const name = state.players[s.uid]?.name || "참가자";
-        const done = Boolean(spokenByLap[s.lap]?.[s.uid]);
+        const done = Boolean(spokenByLap[lapKey(s.lap)]?.[s.uid]);
         const isCurrent = i === turnIdx && state.meta.phase === "hint";
         const mark = isCurrent ? "▶" : (done ? "✓" : `${i + 1}`);
         const cls = isCurrent ? "stamp warn" : (done ? "stamp ok" : "stamp");
@@ -805,7 +830,7 @@
       const chatInput = document.getElementById("chatInput");
       const sendBtn = document.getElementById("sendBtn");
       if (state.meta.phase === "hint") {
-        const myTurn = Boolean(currentSlot && currentSlot.uid === myId && !spokenByLap[currentSlot.lap]?.[myId]);
+        const myTurn = Boolean(currentSlot && currentSlot.uid === myId && !spokenByLap[lapKey(currentSlot.lap)]?.[myId]);
         chatInput.disabled = !myTurn;
         sendBtn.disabled = !myTurn;
         chatInput.placeholder = myTurn
