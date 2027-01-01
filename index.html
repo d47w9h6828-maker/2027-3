@@ -87,6 +87,7 @@
     .panel-dark input, .panel-dark select {
       background: #120e0b; color: var(--light-ink); border-color: var(--line);
     }
+    input.custom-active { border-color: var(--brass); box-shadow: 0 0 0 2px rgba(201, 155, 78, 0.25); }
     input:focus, select:focus { outline: none; border-color: var(--crimson); }
     button { cursor: pointer; font-weight: 700; transition: transform 0.08s ease, filter 0.15s ease; }
     button:hover:not(:disabled) { filter: brightness(1.04); }
@@ -130,6 +131,9 @@
       background: rgba(143, 36, 44, 0.12); border: 1px solid var(--crimson); color: var(--crimson);
       display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
     }
+    .case-bar {
+      margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--line);
+    }
     .banner {
       position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
       z-index: 999; padding: 12px 22px; border-radius: 4px; font-family: var(--serif); font-weight: 800;
@@ -170,9 +174,9 @@
           <button id="joinBtn" class="btn-primary" style="width:100%;" type="button">응접실 입장</button>
         </div>
         <div>
-          <h3 style="margin-bottom:8px;">라운드 설정 (방장 적용)</h3>
+          <h3 style="margin-bottom:8px;">사건 설정 (방장 적용)</h3>
           <div class="row" style="margin-bottom:8px;">
-            <select id="categorySelect" style="flex:1;">
+            <select id="lobbyCategorySelect" class="category-sync" style="flex:1;">
               <option value="음식">🍽️ 음식</option>
               <option value="성경인물">📜 성경인물</option>
               <option value="영화">🎬 영화</option>
@@ -180,27 +184,46 @@
               <option value="동물">🦊 동물</option>
               <option value="기타">✒️ 기타(직접입력)</option>
             </select>
-            <input id="customWordInput" placeholder="직접 제시어(기타·선택)" style="width:170px;" />
+            <input id="lobbyCustomWordInput" class="word-sync" placeholder="직접 입력(기타)" style="width:170px;" />
           </div>
-          <div style="font-size:0.8rem;color:var(--muted);">3명 이상 모이면 시작 가능하며, 입장 인원 순서가 랜덤으로 섞여 한 번씩 진술합니다.</div>
+          <div style="font-size:0.8rem;color:var(--muted);">음식 · 성경인물 · 영화 · 스포츠 · 동물 · 기타(직접입력) 중 선택합니다.</div>
         </div>
       </div>
     </section>
 
     <section id="gameView" class="hidden">
-      <div class="panel-dark between" style="margin-bottom:12px;">
-        <div class="row">
-          <span id="roundBadge" class="stamp">0장</span>
-          <span id="categoryBadge" class="stamp ok">주제: -</span>
-          <span id="turnBadge" class="stamp warn">현재 진술: -</span>
-          <span id="orderProgressBadge" class="stamp">순서: 0/0명</span>
+      <div class="panel-dark" style="margin-bottom:12px;">
+        <div class="between">
+          <div class="row">
+            <span id="roundBadge" class="stamp">0장</span>
+            <span id="categoryBadge" class="stamp ok">주제: -</span>
+            <span id="turnBadge" class="stamp warn">현재 진술: -</span>
+            <span id="orderProgressBadge" class="stamp">순서: 0/0명</span>
+          </div>
+          <div id="hostControls" class="row hidden">
+            <button id="startGameBtn" class="btn-primary" type="button">수사 개시 / 새 라운드</button>
+            <button id="reshuffleBtn" class="btn-mint" type="button">순서 다시 섞기</button>
+            <button id="toVoteBtn" class="btn-warn" type="button">지목 투표</button>
+            <button id="resetRoundBtn" class="btn-soft" type="button">대기 전환</button>
+            <button id="pruneBtn" class="btn-danger" type="button">실제 인원만 남기기</button>
+          </div>
         </div>
-        <div id="hostControls" class="row hidden">
-          <button id="startGameBtn" class="btn-primary" type="button">수사 개시 / 새 라운드</button>
-          <button id="reshuffleBtn" class="btn-mint" type="button">순서 다시 섞기</button>
-          <button id="toVoteBtn" class="btn-warn" type="button">지목 투표</button>
-          <button id="resetRoundBtn" class="btn-soft" type="button">대기 전환</button>
-          <button id="pruneBtn" class="btn-danger" type="button">실제 인원만 남기기</button>
+
+        <div id="hostCaseBar" class="case-bar between hidden">
+          <div class="row" style="flex:1;">
+            <strong style="font-family:var(--serif);color:#edd39c;">사건 설정 (방장 적용)</strong>
+            <select id="hostCategorySelect" class="category-sync">
+              <option value="음식">🍽️ 음식</option>
+              <option value="성경인물">📜 성경인물</option>
+              <option value="영화">🎬 영화</option>
+              <option value="스포츠">🏆 스포츠</option>
+              <option value="동물">🦊 동물</option>
+              <option value="기타">✒️ 기타(직접입력)</option>
+            </select>
+            <input id="hostCustomWordInput" class="word-sync" placeholder="직접 제시어 입력(기타)" style="min-width:190px;flex:1;max-width:280px;" />
+            <button id="applyCaseBtn" class="btn-warn" type="button">사건 설정 적용</button>
+          </div>
+          <span id="caseStatusHint" style="font-size:0.78rem;color:var(--light-muted);">선택한 주제가 다음 라운드에 반영됩니다.</span>
         </div>
       </div>
 
@@ -311,7 +334,7 @@
 
     let state = {
       meta: {
-        hostId: null, round: 0, phase: "waiting", category: "", word: "",
+        hostId: null, round: 0, phase: "waiting", category: "음식", word: "",
         liarId: null, accusedId: null, turnOrder: [], turnIndex: 0, spokenIds: {}, votes: {}, winner: ""
       },
       players: {},
@@ -325,6 +348,31 @@
       bannerEl.style.display = "block";
       clearTimeout(showBanner._t);
       showBanner._t = setTimeout(() => { bannerEl.style.display = "none"; }, ms);
+    }
+
+    function syncCategoryInputs(val) {
+      document.querySelectorAll(".category-sync").forEach((el) => { el.value = val; });
+      const isCustom = val === "기타";
+      document.querySelectorAll(".word-sync").forEach((el) => {
+        el.classList.toggle("custom-active", isCustom);
+        el.placeholder = isCustom ? "기타 제시어 직접 입력(필수 권장)" : "직접 입력(기타 선택 시)";
+      });
+    }
+    function syncWordInputs(val) {
+      document.querySelectorAll(".word-sync").forEach((el) => { el.value = val; });
+    }
+    document.querySelectorAll(".category-sync").forEach((el) => {
+      el.addEventListener("change", (e) => syncCategoryInputs(e.target.value));
+    });
+    document.querySelectorAll(".word-sync").forEach((el) => {
+      el.addEventListener("input", (e) => syncWordInputs(e.target.value));
+    });
+
+    function getSelectedCategory() {
+      return document.getElementById("hostCategorySelect").value || document.getElementById("lobbyCategorySelect").value || "음식";
+    }
+    function getCustomWord() {
+      return (document.getElementById("hostCustomWordInput").value || document.getElementById("lobbyCustomWordInput").value || "").trim();
     }
 
     function shuffleIds(ids) {
@@ -437,6 +485,8 @@
     document.getElementById("joinBtn").onclick = async () => {
       const name = (document.getElementById("nameInput").value || "탐정").trim();
       roomCode = (document.getElementById("roomInput").value || "LIAR").toUpperCase().replace(/[^A-Z0-9]/g, "") || "LIAR";
+      const initCat = getSelectedCategory();
+      const initWord = getCustomWord();
       document.getElementById("roomBadge").textContent = `사건부: ${roomCode}`;
       document.getElementById("lobbyView").classList.add("hidden");
       document.getElementById("gameView").classList.remove("hidden");
@@ -453,18 +503,38 @@
         await onDisconnect(pRef).remove().catch(() => {});
         await set(pRef, playerObj);
         await runTransaction(ref(db, `liarRooms/${roomCode}/meta`), (cur) => {
-          const base = cur || { hostId: myId, round: 0, phase: "waiting", category: "", word: "", liarId: null, accusedId: null, turnOrder: [], turnIndex: 0, spokenIds: {}, votes: {}, winner: "" };
+          const base = cur || { hostId: myId, round: 0, phase: "waiting", category: initCat, word: initWord, liarId: null, accusedId: null, turnOrder: [], turnIndex: 0, spokenIds: {}, votes: {}, winner: "" };
           const othersAlive = Object.entries(state.players || {}).some(([id, p]) => id !== myId && isAlive(id, p));
-          if (!base.hostId || !othersAlive) base.hostId = myId;
+          if (!base.hostId || !othersAlive) {
+            base.hostId = myId;
+            base.category = initCat;
+            if (initWord) base.word = initWord;
+          }
           return base;
         });
       } else {
         state.players[myId] = playerObj;
         state.meta.hostId = myId;
+        state.meta.category = initCat;
+        if (initWord) state.meta.word = initWord;
         bus.postMessage({ state });
         render();
       }
       startHeartbeat();
+    };
+
+    document.getElementById("applyCaseBtn").onclick = () => {
+      if (state.meta.hostId !== myId) return;
+      const catSel = getSelectedCategory();
+      const customWord = getCustomWord();
+      const categoryLabel = catSel === "기타" ? "기타(직접입력)" : catSel;
+      const pool = WORD_BANK[catSel] || WORD_BANK["기타"];
+      const nextWord = customWord || pool[Math.floor(Math.random() * pool.length)];
+
+      syncMeta({ category: categoryLabel, word: nextWord });
+      document.getElementById("caseStatusHint").textContent = `적용됨: [${categoryLabel}] · ${customWord ? "직접 입력 제시어 반영" : "랜덤 제시어 준비"}`;
+      addMsg("system", `📌 방장이 사건 설정을 변경했습니다. 주제: [${categoryLabel}]`);
+      showBanner(`사건 설정 적용: ${categoryLabel}`, 1800);
     };
 
     document.getElementById("toggleHideBtn").onclick = () => { hideSecret = !hideSecret; render(); };
@@ -472,14 +542,14 @@
     document.getElementById("startGameBtn").onclick = () => {
       const activeIds = getActivePlayers().map(([id]) => id);
       if (activeIds.length < 3) return showBanner("최소 3명 이상 모여야 시작할 수 있습니다.");
-      const catSel = document.getElementById("categorySelect").value;
-      const customWord = (document.getElementById("customWordInput").value || "").trim();
+      const catSel = getSelectedCategory();
+      const customWord = getCustomWord();
       const category = catSel === "기타" ? "기타(직접입력)" : catSel;
       const pool = WORD_BANK[catSel] || WORD_BANK["기타"];
       const word = customWord || pool[Math.floor(Math.random() * pool.length)];
       const liarId = activeIds[Math.floor(Math.random() * activeIds.length)];
       const turnOrder = shuffleIds(activeIds);
-      document.getElementById("customWordInput").value = "";
+      syncWordInputs("");
 
       const nextRound = (state.meta.round || 0) + 1;
       syncMeta({ round: nextRound, phase: "hint", category, word, liarId, accusedId: null, turnOrder, turnIndex: 0, spokenIds: {}, votes: {}, winner: "" });
@@ -608,6 +678,7 @@
 
       const isHost = state.meta.hostId === myId;
       document.getElementById("hostControls").classList.toggle("hidden", !isHost);
+      document.getElementById("hostCaseBar").classList.toggle("hidden", !isHost);
 
       const ghostKey = `${roomCode}:${deadIds.join(",")}`;
       document.getElementById("hostPruneNotice").classList.toggle("hidden", !(joined && isHost && deadIds.length > 0 && dismissedGhostKey !== ghostKey));
