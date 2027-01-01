@@ -135,9 +135,9 @@
       display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
     }
     .lap-prompt {
-      margin-bottom: 12px; padding: 12px 15px; border-radius: 6px;
+      margin-bottom: 12px; padding: 13px 16px; border-radius: 6px;
       background: rgba(201, 155, 78, 0.16); border: 1px solid var(--brass); color: #f6dfad;
-      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+      display: flex; flex-direction: column; gap: 10px;
     }
     .case-bar {
       margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--line);
@@ -160,7 +160,7 @@
       <div>
         <div class="chapter-tag">CHAPTER IV · THE PARLOR OF SUSPECTS</div>
         <h1>🕵️ 라이어게임</h1>
-        <div style="font-size:0.84rem;color:var(--muted);">추리소설 서재 에디션 · 1바퀴 진술 후 방장 재량 추가 바퀴 · 지목 투표</div>
+        <div style="font-size:0.84rem;color:var(--muted);">추리소설 서재 에디션 · 전원 1바퀴 후 의견 수렴 · 방장 재량 1회 추가 진술 · 지목 투표</div>
       </div>
       <div class="row">
         <span id="connBadge" class="stamp">기록 확인중</span>
@@ -201,13 +201,20 @@
 
     <section id="gameView" class="hidden">
       <div id="lapPromptBar" class="lap-prompt hidden">
-        <div>
-          <strong style="font-family:var(--serif);">🔔 진술 바퀴가 끝났습니다.</strong>
-          <span id="lapPromptText" style="font-size:0.86rem;margin-left:6px;">추리가 어렵다면 한 바퀴 더 돌거나 바로 지목 투표를 시작하세요.</span>
+        <div class="between">
+          <div>
+            <strong style="font-family:var(--serif);">🔔 전원 1바퀴 진술 완료! 라이어를 찾으셨나요?</strong>
+            <span id="lapPromptSummary" class="stamp warn" style="margin-left:8px;">1회 더: 0 · 바로 투표: 0</span>
+          </div>
+          <div class="row">
+            <button id="opinionMoreBtn" class="btn-soft" type="button" style="padding:6px 11px;">1회 더 진술</button>
+            <button id="opinionVoteBtn" class="btn-soft" type="button" style="padding:6px 11px;">바로 투표</button>
+          </div>
         </div>
-        <div class="row">
-          <button id="promptExtraLapBtn" class="btn-mint" type="button" style="padding:7px 12px;">추가 진술 1바퀴</button>
-          <button id="promptVoteBtn" class="btn-warn" type="button" style="padding:7px 12px;">지목 투표 진행</button>
+        <div id="hostLapDecideRow" class="row hidden">
+          <span style="font-size:0.84rem;color:var(--light-muted);">방장 최종 결정:</span>
+          <button id="promptExtraLapBtn" class="btn-mint" type="button" style="padding:7px 12px;">1회 턴 더 돌리기</button>
+          <button id="promptVoteBtn" class="btn-warn" type="button" style="padding:7px 12px;">투표해서 라이어 색출</button>
         </div>
       </div>
 
@@ -221,7 +228,7 @@
           </div>
           <div id="hostControls" class="row hidden">
             <button id="startGameBtn" class="btn-primary" type="button">수사 개시 / 새 라운드</button>
-            <button id="extraLapBtn" class="btn-mint" type="button">추가 진술 1바퀴</button>
+            <button id="extraLapBtn" class="btn-mint" type="button">1회 턴 더 돌리기</button>
             <button id="reshuffleBtn" class="btn-soft" type="button">현재 바퀴 섞기</button>
             <button id="toVoteBtn" class="btn-warn" type="button">지목 투표</button>
             <button id="resetRoundBtn" class="btn-soft" type="button">대기 전환</button>
@@ -243,7 +250,7 @@
             <input id="hostCustomWordInput" class="word-sync" placeholder="직접 제시어 입력(기타)" style="min-width:190px;flex:1;max-width:280px;" />
             <button id="applyCaseBtn" class="btn-warn" type="button">사건 설정 적용</button>
           </div>
-          <span id="caseStatusHint" style="font-size:0.78rem;color:var(--light-muted);">1바퀴 후 추리가 어려우면 방장이 [추가 진술 1바퀴]를 누르세요.</span>
+          <span id="caseStatusHint" style="font-size:0.78rem;color:var(--light-muted);">전원 1바퀴 후 의견 수렴 → 방장이 [1회 턴 더 돌리기]를 누르면 한 바퀴 더 돕니다.</span>
         </div>
       </div>
 
@@ -310,12 +317,41 @@
     const STALE_MS = 45000;
     const HEARTBEAT_MS = 8000;
     const WORD_BANK = {
-      "음식": ["붕어빵", "호빵", "군고구마", "핫초코", "비빔밥", "떡볶이", "김치찌개"],
-      "성경인물": ["다윗", "모세", "에스더", "다니엘", "바울", "룻", "요셉"],
-      "영화": ["인셉션", "기생충", "인터스텔라", "태극기휘날리며", "센과치히로", "타이타닉"],
-      "스포츠": ["양궁", "축구", "마라톤", "탁구", "배드민턴", "피겨스케이팅"],
-      "동물": ["여우", "올빼미", "까마귀", "수달", "늑대", "코끼리"],
-      "기타": ["만년필", "회중시계", "등대", "유언장"]
+      "음식": [
+        "붕어빵", "호빵", "군고구마", "핫초코", "비빔밥", "떡볶이", "김치찌개",
+        "삼겹살", "치킨", "피자", "초밥", "라면", "냉면", "불고기", "갈비탕",
+        "짜장면", "짬뽕", "탕수육", "마라탕", "돈까스", "우동", "카레", "김밥",
+        "순대", "어묵", "호떡", "타코야끼", "와플", "티라미수", "빙수", "아이스아메리카노"
+      ],
+      "성경인물": [
+        "다윗", "모세", "에스더", "다니엘", "바울", "룻", "요셉",
+        "아브라함", "이삭", "야곱", "솔로몬", "엘리야", "이사야", "예레미야",
+        "베드로", "요한", "야고보", "마리아", "사무엘", "기드온", "삼손",
+        "노아", "아담", "하와", "사도바울", "디모데", "느헤미야", "요나", "욥"
+      ],
+      "영화": [
+        "인셉션", "기생충", "인터스텔라", "태극기휘날리며", "센과치히로", "타이타닉",
+        "어벤져스", "다크나이트", "올드보이", "범죄도시", "부산행", "명량", "극한직업",
+        "파묘", "서울의봄", "라라랜드", "알라딘", "겨울왕국", "토이스토리", "해리포터",
+        "반지의제왕", "매트릭스", "글래디에이터", "쇼생크탈출", "포레스트검프", "아바타", "탑건"
+      ],
+      "스포츠": [
+        "양궁", "축구", "마라톤", "탁구", "배드민턴", "피겨스케이팅",
+        "야구", "농구", "배구", "테니스", "골프", "수영", "펜싱", "유도",
+        "태권도", "복싱", "레슬링", "체조", "사이클", "조정", "클라이밍",
+        "스케이트보드", "컬링", "스노보드", "볼링", "당구", "육상", "쇼트트랙"
+      ],
+      "동물": [
+        "여우", "올빼미", "까마귀", "수달", "늑대", "코끼리",
+        "사자", "호랑이", "치타", "표범", "기린", "얼룩말", "하마", "코뿔소",
+        "곰", "판다", "코알라", "캥거루", "고래", "돌고래", "상어", "펭귄",
+        "독수리", "부엉이", "플라밍고", "카멜레온", "고슴도치", "다람쥐", "햄스터"
+      ],
+      "기타": [
+        "만년필", "회중시계", "등대", "유언장", "돋보기", "나침반", "모래시계",
+        "열쇠", "자물쇠", "우산", "안경", "여권", "지도", "캠핑카", "전등",
+        "도서관", "박물관", "기차역", "비행기", "잠수함", "망원경", "일기장", "오르골"
+      ]
     };
 
     const FIREBASE_CONFIG = {
@@ -362,6 +398,7 @@
         turnIndex: 0,
         lapCount: 1,
         spokenByLap: {},
+        lapOpinions: {},
         votes: {}, winner: ""
       },
       players: {},
@@ -436,7 +473,6 @@
       const slots = normalizeSlots(state.meta.turnSlots);
       if (state.meta.phase !== "hint") return slots;
       const players = state.players || {};
-      // 게임 진행 중에는 일시적인 하트비트 지연으로 슬롯이 통째로 날아가지 않도록 유지
       return slots.filter((s) => Boolean(players[s.uid]));
     }
 
@@ -504,7 +540,7 @@
       if (db && joined) {
         await remove(ref(db, `liarRooms/${roomCode}/players/${myId}`)).catch(() => {});
         if (remaining.length === 0) {
-          await update(ref(db, `liarRooms/${roomCode}/meta`), { hostId: null, phase: "waiting", word: "", liarId: null, accusedId: null, spokenByLap: {}, votes: {} }).catch(() => {});
+          await update(ref(db, `liarRooms/${roomCode}/meta`), { hostId: null, phase: "waiting", word: "", liarId: null, accusedId: null, spokenByLap: {}, lapOpinions: {}, votes: {} }).catch(() => {});
           await remove(ref(db, `liarRooms/${roomCode}/messages`)).catch(() => {});
         }
       } else {
@@ -557,7 +593,7 @@
           const base = cur || {
             hostId: myId, round: 0, phase: "waiting", category: initCat, word: initWord,
             liarId: null, accusedId: null, turnSlots: [], turnIndex: 0,
-            lapCount: 1, spokenByLap: {}, votes: {}, winner: ""
+            lapCount: 1, spokenByLap: {}, lapOpinions: {}, votes: {}, winner: ""
           };
           const othersAlive = Object.entries(state.players || {}).some(([id, p]) => id !== myId && isAlive(id, p));
           if (!base.hostId || !othersAlive) {
@@ -610,10 +646,26 @@
       const nextRound = (state.meta.round || 0) + 1;
       syncMeta({
         round: nextRound, phase: "hint", category, word, liarId, accusedId: null,
-        turnSlots, turnIndex: 0, lapCount: 1, spokenByLap: {}, votes: {}, winner: ""
+        turnSlots, turnIndex: 0, lapCount: 1, spokenByLap: {}, lapOpinions: {}, votes: {}, winner: ""
       });
-      addMsg("system", `🎲 제${nextRound}장 개막 · 주제 [${category}] · 1바퀴 진술 시작 (${state.players[turnSlots[0]?.uid]?.name || "첫 번째"}님)`);
+      addMsg("system", `🎲 제${nextRound}장 개막 · 주제 [${category}] · ${activeIds.length}명 1바퀴 진술 시작 (${state.players[turnSlots[0]?.uid]?.name || "첫 번째"}님)`);
     };
+
+    async function setLapOpinion(choice) {
+      if (!joined) return;
+      const lap = state.meta.lapCount || 1;
+      const key = lapKey(lap);
+      if (db) await set(ref(db, `liarRooms/${roomCode}/meta/lapOpinions/${key}/${myId}`), choice);
+      else {
+        state.meta.lapOpinions = state.meta.lapOpinions || {};
+        state.meta.lapOpinions[key] = { ...(state.meta.lapOpinions[key] || {}), [myId]: choice };
+        bus.postMessage({ state });
+        render();
+      }
+      showBanner(choice === "more" ? "의견 제출: 1회 더 진술" : "의견 제출: 바로 투표", 1500);
+    }
+    document.getElementById("opinionMoreBtn").onclick = () => setLapOpinion("more");
+    document.getElementById("opinionVoteBtn").onclick = () => setLapOpinion("vote");
 
     function addExtraLap() {
       if (state.meta.hostId !== myId) return;
@@ -632,8 +684,8 @@
         turnSlots: [...existingSlots, ...addedSlots],
         turnIndex: nextTurnIndex
       });
-      addMsg("system", `➕ 방장이 ${nextLap}바퀴 추가 진술을 열었습니다! (${addedSlots.map((s) => state.players[s.uid]?.name || "참가자").join(" → ")})`);
-      showBanner(`${nextLap}바퀴 진술 추가됨`, 2000);
+      addMsg("system", `➕ ${nextLap}바퀴 진술 시작! (${addedSlots.map((s) => state.players[s.uid]?.name || "참가자").join(" → ")})`);
+      showBanner(`${nextLap}바퀴 전원 진술 시작`, 2000);
     }
     document.getElementById("extraLapBtn").onclick = addExtraLap;
     document.getElementById("promptExtraLapBtn").onclick = addExtraLap;
@@ -667,7 +719,7 @@
 
     document.getElementById("resetRoundBtn").onclick = () => {
       promptedLapKey = "";
-      syncMeta({ phase: "waiting", word: "", liarId: null, accusedId: null, lapCount: 1, spokenByLap: {}, votes: {}, winner: "" });
+      syncMeta({ phase: "waiting", word: "", liarId: null, accusedId: null, lapCount: 1, spokenByLap: {}, lapOpinions: {}, votes: {}, winner: "" });
       addMsg("system", "⏸ 대기 상태로 전환되었습니다.");
     };
 
@@ -699,7 +751,7 @@
       const spokenByLap = { ...(state.meta.spokenByLap || {}) };
 
       if (state.meta.phase === "hint") {
-        if (!currentSlot) return showBanner("진술 바퀴가 끝났습니다. 방장이 추가 바퀴나 투표를 진행하세요.", 2000);
+        if (!currentSlot) return showBanner("바퀴가 끝났습니다. 의견을 선택하고 방장 결정을 기다리세요.", 2000);
         if (currentSlot.uid !== myId) return showBanner(`지금은 ${state.players[currentSlot.uid]?.name || "다른 참가자"}님 차례입니다.`, 1500);
         const k = lapKey(currentSlot.lap);
         const lapMap = { ...(spokenByLap[k] || {}) };
@@ -713,7 +765,7 @@
         const nextIdx = idx + 1;
         if (nextIdx >= slots.length) {
           syncMeta({ spokenByLap, turnIndex: nextIdx });
-          addMsg("system", `✅ ${currentSlot.lap}바퀴 전원 진술 완료! 추리가 부족하면 [추가 진술 1바퀴], 충분하면 [지목 투표 진행]을 누르세요.`);
+          addMsg("system", `✅ ${currentSlot.lap}바퀴 전원 진술 완료! 구성원 의견을 모은 뒤 방장이 [1회 턴 더 돌리기] 또는 [투표해서 라이어 색출]을 결정합니다.`);
         } else {
           syncMeta({ spokenByLap, turnIndex: nextIdx });
         }
@@ -801,13 +853,24 @@
       const lapFinished = state.meta.phase === "hint" && slots.length > 0 && turnIdx >= slots.length;
 
       const lapPromptBar = document.getElementById("lapPromptBar");
-      if (joined && isHost && lapFinished) {
+      if (joined && lapFinished) {
         lapPromptBar.classList.remove("hidden");
-        document.getElementById("lapPromptText").textContent = `${lapCount}바퀴 진술 완료 — 한 번 더 돌릴까요?`;
+        document.getElementById("hostLapDecideRow").classList.toggle("hidden", !isHost);
+        const opinions = state.meta.lapOpinions?.[lapKey(lapCount)] || {};
+        const moreCount = Object.values(opinions).filter((v) => v === "more").length;
+        const voteCount = Object.values(opinions).filter((v) => v === "vote").length;
+        document.getElementById("lapPromptSummary").textContent = `1회 더: ${moreCount}명 · 바로 투표: ${voteCount}명 (${Object.keys(opinions).length}/${players.length})`;
+
+        const myOp = opinions[myId];
+        document.getElementById("opinionMoreBtn").className = myOp === "more" ? "btn-mint" : "btn-soft";
+        document.getElementById("opinionVoteBtn").className = myOp === "vote" ? "btn-warn" : "btn-soft";
+
         const key = `${roomCode}:${state.meta.round}:${lapCount}`;
         if (promptedLapKey !== key) {
           promptedLapKey = key;
-          showBanner(`${lapCount}바퀴 완료! [추가 진술 1바퀴] 또는 [지목 투표 진행]을 선택하세요.`, 3200);
+          showBanner(isHost
+            ? `${lapCount}바퀴 완료! 구성원 의견을 보고 [1회 턴 더 돌리기] 또는 [투표해서 라이어 색출]을 누르세요.`
+            : `${lapCount}바퀴 완료! [1회 더 진술] 또는 [바로 투표] 의견을 남겨주세요.`, 3000);
         }
       } else {
         lapPromptBar.classList.add("hidden");
@@ -835,7 +898,7 @@
         sendBtn.disabled = !myTurn;
         chatInput.placeholder = myTurn
           ? `${currentSlot.lap}바퀴 내 차례입니다. 단서 1줄을 남기세요...`
-          : (currentSlot ? `${state.players[currentSlot.uid]?.name || "다른 사람"}님 진술 대기 중...` : "바퀴 종료 — 방장의 추가 바퀴 또는 투표 대기");
+          : (currentSlot ? `${state.players[currentSlot.uid]?.name || "다른 사람"}님 진술 대기 중...` : "바퀴 종료 — 구성원 의견 수렴 및 방장 결정 대기");
       } else {
         chatInput.disabled = false;
         sendBtn.disabled = false;
@@ -885,11 +948,13 @@
       const votes = state.meta.votes || {};
       document.getElementById("voteProgress").textContent = `투표: ${Object.keys(votes).length}/${players.length}`;
 
+      const opinions = state.meta.lapOpinions?.[lapKey(lapCount)] || {};
       const board = document.getElementById("playerBoard");
       board.innerHTML = "";
       players.sort((a, b) => (b[1].score || 0) - (a[1].score || 0)).forEach(([id, p]) => {
         const voteCount = Object.values(votes).filter((v) => v === id).length;
         const isCurrent = currentSlot?.uid === id && state.meta.phase === "hint";
+        const opText = opinions[id] === "more" ? "· 1회 더 희망" : (opinions[id] === "vote" ? "· 투표 희망" : "");
         const div = document.createElement("div");
         div.className = `p-card ${isCurrent ? "turn" : ""}`;
         div.innerHTML = `
@@ -897,7 +962,7 @@
             <span><strong>${p.name}</strong> ${state.meta.hostId === id ? "👑" : ""} ${isCurrent ? "✒️" : ""}</span>
             <strong>${p.score || 0}점</strong>
           </div>
-          <div style="font-size:0.78rem;color:var(--muted);">득표: ${voteCount}표 ${votes[myId] === id ? "· 내 지목" : ""}</div>
+          <div style="font-size:0.78rem;color:var(--muted);">득표: ${voteCount}표 ${votes[myId] === id ? "· 내 지목" : ""}${opText}</div>
         `;
         if (state.meta.phase === "voting" && id !== myId) {
           const btn = document.createElement("button");
