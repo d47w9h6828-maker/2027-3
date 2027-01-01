@@ -2,24 +2,22 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>믿음부 라이어게임</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>믿음부 수련회 게임 대시보드</title>
   <style>
     :root {
       --bg-dot: #f4d8e8;
-      --ink: #352c4a;
-      --muted: #7b7294;
-      --card: rgba(255, 255, 255, 0.95);
-      --border: #eadcf7;
+      --ink: #332948;
+      --muted: #766d91;
+      --card: rgba(255, 255, 255, 0.94);
+      --border: #e8daf7;
       --peach: #ff9eb5;
       --mint: #5cc8d8;
       --lavender: #b39ddb;
       --lemon: #ffd166;
       --accent: #ff6f9c;
-      --bad: #e63946;
-      --ok: #137a6b;
     }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    * { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: "Pretendard", "Apple SD Gothic Neo", system-ui, sans-serif;
@@ -28,640 +26,248 @@
       background:
         radial-gradient(var(--bg-dot) 1.3px, transparent 1.3px) 0 0 / 22px 22px,
         linear-gradient(155deg, #fff5f8 0%, #f3f8ff 52%, #f7f2ff 100%);
-      padding: 14px;
+      padding: 18px;
     }
-    .app { max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+    .wrap { max-width: 1060px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
     .card {
       background: var(--card);
       border: 2px solid var(--border);
-      border-radius: 24px;
-      padding: 16px;
-      box-shadow: 0 10px 26px rgba(125, 96, 168, 0.1);
+      border-radius: 26px;
+      padding: 20px;
+      box-shadow: 0 12px 28px rgba(125, 96, 168, 0.1);
     }
-    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .between { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-    h1 { margin: 0; font-size: 1.32rem; letter-spacing: -0.02em; }
-    .badge {
-      display: inline-flex; align-items: center; gap: 6px;
-      padding: 5px 11px; border-radius: 999px; font-size: 0.8rem; font-weight: 700;
+    .between { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    h1 { margin: 0; font-size: 1.5rem; letter-spacing: -0.02em; }
+    .sub { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+    .pill {
+      padding: 6px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 800;
       background: #fff0f6; border: 1.5px solid #ffd1e3; color: #b83264;
     }
-    .badge.ok { background: #e8fbf7; border-color: #aeece0; color: var(--ok); }
-    .badge.warn { background: #fff7e0; border-color: #ffe08a; color: #8a5a00; }
-    input, select, button {
+    .pill.mint { background: #e8fbf7; border-color: #aeece0; color: #137a6b; }
+    .pill.lemon { background: #fff7e0; border-color: #ffe08a; color: #8a5a00; }
+    input, button {
       font: inherit; border-radius: 14px; border: 2px solid var(--border);
-      padding: 9px 12px; background: #fff; color: var(--ink);
+      padding: 10px 14px; background: #fff; color: var(--ink);
     }
-    input:focus, select:focus { outline: none; border-color: var(--accent); }
-    button {
-      cursor: pointer; font-weight: 700;
-      border-bottom-width: 4px; transition: transform 0.08s ease;
-    }
-    button:active:not(:disabled) { transform: translateY(2px); border-bottom-width: 2px; }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    input:focus { outline: none; border-color: var(--accent); }
+    button { cursor: pointer; font-weight: 800; border-bottom-width: 4px; }
+    button:active { transform: translateY(2px); border-bottom-width: 2px; }
     .btn-primary { background: linear-gradient(135deg, #ff85b3, #ff6f9c); border-color: #e25382; color: #fff; }
     .btn-soft { background: #f5f0ff; border-color: #d6c6f5; color: #533b8c; }
-    .btn-mint { background: #e7fafd; border-color: #96dce7; color: #146c7a; }
-    .btn-warn { background: #fff4d6; border-color: #f3ca52; color: #7c5200; }
-    .btn-danger { background: #ffe8ec; border-color: #f4a4b2; color: #a11c36; }
-    .grid-lobby { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
-    .main-grid { display: grid; grid-template-columns: 1.15fr 1.25fr; gap: 12px; }
-    @media (max-width: 840px) { .main-grid { grid-template-columns: 1fr; } }
-    .secret-box {
-      border-radius: 20px; padding: 18px; text-align: center;
-      border: 2px dashed var(--lavender); background: #faf6ff;
+    .games { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
+    .game-card {
+      display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+      padding: 20px; border-radius: 24px; background: #fff; border: 2px solid var(--border);
     }
-    .secret-box.liar { border-color: #ff6f9c; background: #fff1f6; }
-    .secret-word { font-size: 1.65rem; font-weight: 900; margin: 8px 0; letter-spacing: 0.02em; }
-    .chat-box {
-      height: 330px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px;
-      padding: 10px; border-radius: 16px; background: #faf7ff; border: 1.5px solid var(--border);
+    .top-bar { height: 10px; border-radius: 999px; margin-bottom: 12px; }
+    .bar-peach { background: linear-gradient(90deg, var(--peach), #ffc2d1); }
+    .bar-lav { background: linear-gradient(90deg, var(--lavender), #d8c8f8); }
+    .bar-mint { background: linear-gradient(90deg, var(--mint), #a8ecf2); }
+    .game-title { margin: 0; font-size: 1.2rem; }
+    .features { margin: 10px 0 0; padding-left: 18px; color: var(--muted); font-size: 0.88rem; line-height: 1.6; }
+    .repo-box {
+      margin-top: 10px; padding: 10px 12px; border-radius: 14px;
+      background: #faf7ff; border: 1.5px dashed var(--border); font-size: 0.8rem; color: var(--muted);
     }
-    .msg { padding: 8px 11px; border-radius: 12px; font-size: 0.9rem; background: #fff; border: 1px solid #eee5fb; }
-    .msg.hint { border-left: 4px solid var(--mint); }
-    .msg.system { background: #fff4f8; border-color: #ffd0e2; color: #9c2b59; font-size: 0.84rem; }
-    .msg.win { background: #e7faf5; border-color: #8ee3cf; color: #0f6d5d; font-weight: 700; }
-    .player-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
-    .p-card {
-      padding: 11px; border-radius: 16px; background: #faf8ff; border: 1.5px solid var(--border);
-      display: flex; flex-direction: column; gap: 7px; font-size: 0.86rem;
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 800; }
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: #2c2240; color: #fff; padding: 10px 18px; border-radius: 999px;
+      font-weight: 700; display: none; z-index: 999;
     }
-    .p-card.turn { border-color: var(--mint); background: #f1fcfe; }
-    .prune-notice {
-      margin-bottom: 10px; padding: 10px 14px; border-radius: 16px;
-      background: #fff4d6; border: 2px solid #f3ca52; color: #7c5200;
-      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
-    }
-    .banner {
-      position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
-      z-index: 999; padding: 12px 22px; border-radius: 999px; font-weight: 800;
-      background: #2c2240; color: #fff; box-shadow: 0 12px 30px rgba(0,0,0,0.22);
-      display: none; text-align: center; max-width: 92vw;
-    }
-    .hidden { display: none !important; }
   </style>
 </head>
 <body>
-  <div id="banner" class="banner"></div>
+  <div id="toast" class="toast"></div>
 
-  <div class="app">
+  <div class="wrap">
     <header class="card between">
       <div>
-        <h1>🕵️ 믿음부 라이어게임</h1>
-        <div style="font-size:0.84rem;color:var(--muted);">원격 채팅 힌트 · 비밀 제시어 · 실시간 투표 · 역전 찬스</div>
+        <h1>🎀 믿음부 수련회 게임 대시보드</h1>
+        <div class="sub">방 코드만 맞추면 캐치마인드 · 라이어게임 · 무지개 탐험대를 한 번에 열 수 있습니다.</div>
       </div>
       <div class="row">
-        <span id="connBadge" class="badge">연결 확인중</span>
-        <span id="phaseBadge" class="badge warn">단계: 대기</span>
-        <span id="roomBadge" class="badge ok">방: LIAR</span>
-        <button id="leaveBtn" class="btn-danger hidden" type="button">방 나가기</button>
-        <button id="copyLinkBtn" class="btn-soft" type="button">초대 링크 복사</button>
+        <span class="pill mint">DB: project1-9a13d</span>
+        <span class="pill lemon">2027 동계수련회</span>
       </div>
     </header>
 
-    <section id="lobbyView" class="card">
-      <div class="grid-lobby">
-        <div>
-          <h3 style="margin:0 0 8px;">참가자 입장</h3>
-          <div class="row" style="margin-bottom:8px;">
-            <input id="nameInput" placeholder="닉네임 (예: 민형)" maxlength="12" style="flex:1;" />
-            <input id="roomInput" value="LIAR" maxlength="10" style="width:120px;text-transform:uppercase;" />
-          </div>
-          <button id="joinBtn" class="btn-primary" style="width:100%;" type="button">방 입장하기</button>
-        </div>
-        <div>
-          <h3 style="margin:0 0 8px;">라운드 설정 (방장 적용)</h3>
-          <div class="row" style="margin-bottom:8px;">
-            <select id="categorySelect" style="flex:1;">
-              <option value="겨울간식">🍢 겨울간식</option>
-              <option value="수련회순간">🙏 수련회순간</option>
-              <option value="직업">💼 직업</option>
-              <option value="영화·애니">🎬 영화·애니</option>
-              <option value="직접입력">✍️ 직접 입력</option>
-            </select>
-            <input id="customWordInput" placeholder="직접 제시어(선택)" style="width:150px;" />
-          </div>
-          <div style="font-size:0.78rem;color:var(--muted);">최소 3명 이상 모이면 방장이 게임을 시작할 수 있습니다. (로컬 테스트 시 새 탭으로 확인 가능)</div>
-        </div>
+    <section class="card">
+      <div class="between" style="margin-bottom:12px;">
+        <strong>빠른 방 입장 설정</strong>
+        <button id="copyAllBtn" class="btn-soft" type="button">허브 링크 복사</button>
+      </div>
+      <div class="row">
+        <input id="roomCodeInput" value="MIDEUM" maxlength="12" placeholder="방 코드 (예: MIDEUM)" style="width:180px;text-transform:uppercase;" />
+        <input id="baseOriginInput" placeholder="GitHub Pages 주소 (예: https://계정.github.io)" style="flex:1;min-width:240px;" />
+        <button id="applyBtn" class="btn-primary" type="button">링크 반영</button>
+      </div>
+      <div class="sub" style="margin-top:8px;">
+        아래 3개 게임의 저장소 경로가 다르면 주소 입력란에 본인 GitHub Pages 루트 주소를 넣고 <strong>링크 반영</strong>을 누르세요.
       </div>
     </section>
 
-    <section id="gameView" class="hidden">
-      <div class="card between" style="margin-bottom:12px;">
+    <section class="games">
+      <article class="game-card">
+        <div>
+          <div class="top-bar bar-peach"></div>
+          <div class="between">
+            <h2 class="game-title">🎨 믿음부 캐치마인드</h2>
+            <span class="pill">v3</span>
+          </div>
+          <ul class="features">
+            <li>방장 위임 · 출제자 지정 · 그리기 권한 잠금</li>
+            <li>실시간 퇴장 반영 · 유령 인원 안내 및 일괄 정리</li>
+            <li>방 나가기 시 채팅 및 정답 입력란 초기화</li>
+          </ul>
+          <div class="repo-box">저장소: <code>mideum-catchmind</code> · DB: <code>rooms/</code></div>
+        </div>
         <div class="row">
-          <span id="roundBadge" class="badge">0라운드</span>
-          <span id="categoryBadge" class="badge ok">주제: -</span>
-          <span id="turnBadge" class="badge warn">현재 힌트 턴: -</span>
+          <a id="catchmindLink" href="./catchmind/" style="flex:1;text-decoration:none;">
+            <button class="btn-primary" style="width:100%;" type="button">캐치마인드 열기</button>
+          </a>
+          <button class="btn-soft" type="button" onclick="copyGame('catchmind')">복사</button>
         </div>
-        <div id="hostControls" class="row hidden">
-          <button id="startGameBtn" class="btn-primary" type="button">게임 시작 / 새 라운드</button>
-          <button id="toVoteBtn" class="btn-warn" type="button">투표 시작</button>
-          <button id="resetRoundBtn" class="btn-soft" type="button">대기 전환</button>
-          <button id="pruneBtn" class="btn-danger" type="button">실제 인원만 남기기</button>
-        </div>
-      </div>
+      </article>
 
-      <div class="main-grid">
-        <div class="card">
-          <div class="between" style="margin-bottom:8px;">
-            <strong>내 비밀 카드</strong>
-            <button id="toggleHideBtn" class="btn-soft" type="button" style="padding:5px 10px;font-size:0.8rem;">가리기/보기</button>
+      <article class="game-card">
+        <div>
+          <div class="top-bar bar-lav"></div>
+          <div class="between">
+            <h2 class="game-title">🕵️ 믿음부 라이어게임</h2>
+            <span class="pill lemon">원격 채팅</span>
           </div>
-          <div id="secretBox" class="secret-box">
-            <div id="secretRole" class="badge">대기중</div>
-            <div id="secretWord" class="secret-word">잠시만요</div>
-            <div id="secretGuide" style="font-size:0.84rem;color:var(--muted);">방장이 라운드를 시작하면 주제와 제시어가 보입니다.</div>
+          <ul class="features">
+            <li>비밀 주제·제시어 카드 및 화면 가리기 토글</li>
+            <li>순서 지정 힌트 채팅 · 실시간 라이어 투표</li>
+            <li>지목된 라이어 역전 찬스(정답 맞히기)</li>
+          </ul>
+          <div class="repo-box">저장소: <code>mideum-liar</code> · DB: <code>liarRooms/</code></div>
+        </div>
+        <div class="row">
+          <a id="liarLink" href="./liar/" style="flex:1;text-decoration:none;">
+            <button class="btn-soft" style="width:100%;" type="button">라이어게임 열기</button>
+          </a>
+          <button class="btn-soft" type="button" onclick="copyGame('liar')">복사</button>
+        </div>
+      </article>
+
+      <article class="game-card">
+        <div>
+          <div class="top-bar bar-mint"></div>
+          <div class="between">
+            <h2 class="game-title">🌈 무지개 탐험대</h2>
+            <span class="pill mint">미션 허브</span>
           </div>
-
-          <div id="guessBox" class="hidden" style="margin-top:12px;padding:12px;border-radius:16px;background:#fff5f9;border:2px solid #ff9eb5;">
-            <div style="font-weight:800;margin-bottom:6px;">🎯 라이어 역전 찬스! 제시어를 맞히면 승리</div>
-            <form id="guessForm" class="row">
-              <input id="guessInput" placeholder="제시어 입력" style="flex:1;" autocomplete="off" />
-              <button class="btn-primary" type="submit">정답 제출</button>
-            </form>
-          </div>
-
-          <div id="revealBox" class="hidden" style="margin-top:12px;padding:12px;border-radius:16px;background:#eefbf7;border:2px solid #8ee3cf;font-size:0.88rem;"></div>
+          <ul class="features">
+            <li>2027 믿음부 동계수련회 조별 미션 진행</li>
+            <li>모바일 현장 공유 및 현황 동기화</li>
+            <li>기존 배포 링크와 분리 유지</li>
+          </ul>
+          <div class="repo-box">저장소: 기존 2027 탐험대 저장소 유지</div>
         </div>
+        <div class="row">
+          <a id="rainbowLink" href="./rainbow/" style="flex:1;text-decoration:none;">
+            <button class="btn-soft" style="width:100%;" type="button">무지개 탐험대 열기</button>
+          </a>
+          <button class="btn-soft" type="button" onclick="copyGame('rainbow')">복사</button>
+        </div>
+      </article>
+    </section>
 
-        <div class="card">
-          <div class="between" style="margin-bottom:8px;">
-            <strong>실시간 힌트 & 토론 채팅</strong>
-            <span style="font-size:0.78rem;color:var(--muted);">힌트 단계에선 1줄 설명 권장</span>
-          </div>
-          <div id="chatBox" class="chat-box"></div>
-          <form id="chatForm" class="row" style="margin-top:8px;">
-            <input id="chatInput" placeholder="힌트 또는 의견 입력..." style="flex:1;" autocomplete="off" />
-            <button id="sendBtn" class="btn-primary" type="submit">전송</button>
-          </form>
-        </div>
-      </div>
-
-      <div class="card" style="margin-top:12px;">
-        <div id="hostPruneNotice" class="prune-notice hidden">
-          <span style="font-weight:700;font-size:0.9rem;">⚠️ 유령 인원이 감지되었습니다. 방장께서는 <strong>실제 인원만 남기기</strong> 버튼을 눌러주세요.</span>
-          <button id="noticePruneBtn" class="btn-danger" type="button" style="padding:6px 12px;font-size:0.82rem;">실제 인원만 남기기</button>
-        </div>
-        <div class="between" style="margin-bottom:8px;">
-          <strong>참가자 · 투표 현황 (<span id="playerCount">0</span>명 · DB총 <span id="rawPlayerCount">0</span>)</strong>
-          <span id="voteProgress" class="badge">투표: 0/0</span>
-        </div>
-        <div id="playerBoard" class="player-grid"></div>
+    <section class="card">
+      <strong style="display:block;margin-bottom:8px;">운영 분리 매핑</strong>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>구분</th>
+              <th>GitHub 저장소 예시</th>
+              <th>Firebase 경로</th>
+              <th>충돌 방지 포인트</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>캐치마인드</td>
+              <td><code>mideum-catchmind</code></td>
+              <td><code>rooms/{ROOM}</code></td>
+              <td>퇴장 시 빈 방 <code>meta/messages</code> 정리</td>
+            </tr>
+            <tr>
+              <td>라이어게임</td>
+              <td><code>mideum-liar</code></td>
+              <td><code>liarRooms/{ROOM}</code></td>
+              <td><code>rooms</code>와 경로 분리</td>
+            </tr>
+            <tr>
+              <td>무지개 탐험대</td>
+              <td>기존 2027 저장소</td>
+              <td>기존 미션 경로</td>
+              <td>덮어쓰기 금지</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
     </section>
   </div>
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import {
-      getDatabase, ref, set, push, onValue, update, runTransaction, remove, onDisconnect
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
+  <script>
+    const STORAGE_KEY = "mideum_hub_cfg_v1";
+    const roomInput = document.getElementById("roomCodeInput");
+    const originInput = document.getElementById("baseOriginInput");
 
-    const STALE_MS = 20000;
-    const WORD_BANK = {
-      "겨울간식": ["붕어빵", "호빵", "군고구마", "핫초코", "어묵", "계란빵", "호떡"],
-      "수련회순간": ["새벽기도", "찬양", "단체사진", "마니또", "모닥불", "조별나눔", "간식타임"],
-      "직업": ["소방관", "바리스타", "사진작가", "파일럿", "셰프", "선생님"],
-      "영화·애니": ["인사이드아웃", "센과치히로", "토이스토리", "겨울왕국", "슬램덩크"]
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+    roomInput.value = saved.room || "MIDEUM";
+    originInput.value = saved.origin || (location.origin.startsWith("http") ? location.origin : "");
+
+    const urls = { catchmind: "", liar: "", rainbow: "" };
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => { el.style.display = "none"; }, 1800);
+    }
+
+    function applyLinks() {
+      const room = (roomInput.value || "MIDEUM").toUpperCase().replace(/[^A-Z0-9]/g, "") || "MIDEUM";
+      roomInput.value = room;
+      const rawOrigin = originInput.value.trim().replace(/\/+$/, "");
+      const base = rawOrigin || ".";
+
+      urls.catchmind = `${base}/mideum-catchmind/?room=${room}`;
+      urls.liar = `${base}/mideum-liar/?room=${room}`;
+      urls.rainbow = `${base}/rainbow-explorer/?room=${room}`;
+
+      document.getElementById("catchmindLink").href = urls.catchmind;
+      document.getElementById("liarLink").href = urls.liar;
+      document.getElementById("rainbowLink").href = urls.rainbow;
+
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ room, origin: rawOrigin }));
+    }
+
+    window.copyGame = (key) => {
+      navigator.clipboard?.writeText(urls[key] || location.href);
+      showToast("게임 초대 링크가 복사되었어요.");
     };
 
-    const FIREBASE_CONFIG = {
-      apiKey: "AIzaSyAM9CEIzRh8IUPoYHULF1GvOtltxf6IvYc",
-      authDomain: "project1-9a13d.firebaseapp.com",
-      databaseURL: "https://project1-9a13d-default-rtdb.firebaseio.com",
-      projectId: "project1-9a13d",
-      storageBucket: "project1-9a13d.firebasestorage.app",
-      messagingSenderId: "282976300248",
-      appId: "1:282976300248:web:dcfed11f349e7c9d777bad",
-      measurementId: "G-N021KCM2EF"
+    document.getElementById("applyBtn").onclick = () => {
+      applyLinks();
+      showToast("방 코드와 링크가 반영되었습니다.");
     };
 
-    let db = null;
-    try {
-      const app = initializeApp(FIREBASE_CONFIG);
-      db = getDatabase(app);
-      const b = document.getElementById("connBadge");
-      b.textContent = "Firebase 실시간 연결됨";
-      b.classList.add("ok");
-    } catch {
-      document.getElementById("connBadge").textContent = "로컬 데모 모드";
-    }
-
-    const params = new URLSearchParams(location.search);
-    const initialRoom = (params.get("room") || "LIAR").toUpperCase().replace(/[^A-Z0-9]/g, "") || "LIAR";
-    document.getElementById("roomInput").value = initialRoom;
-    document.getElementById("roomBadge").textContent = `방: ${initialRoom}`;
-
-    const myId = "u_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6);
-    let roomCode = initialRoom;
-    let joined = false;
-    let hideSecret = false;
-    let heartbeat = null;
-    let unsubRoom = null;
-    let dismissedGhostKey = "";
-
-    let state = {
-      meta: {
-        hostId: null,
-        round: 0,
-        phase: "waiting", // waiting | hint | voting | defense | ended
-        category: "",
-        word: "",
-        liarId: null,
-        accusedId: null,
-        turnOrder: [],
-        turnIndex: 0,
-        votes: {},
-        winner: ""
-      },
-      players: {},
-      messages: {}
+    document.getElementById("copyAllBtn").onclick = () => {
+      navigator.clipboard?.writeText(location.href);
+      showToast("대시보드 링크가 복사되었어요.");
     };
 
-    let bus = new BroadcastChannel("mideum_liar_" + roomCode);
-    const bannerEl = document.getElementById("banner");
-    function showBanner(text, ms = 2200) {
-      bannerEl.textContent = text;
-      bannerEl.style.display = "block";
-      clearTimeout(showBanner._t);
-      showBanner._t = setTimeout(() => { bannerEl.style.display = "none"; }, ms);
-    }
-
-    function isAlive(id, p) {
-      if (!p) return false;
-      if (id === myId && joined) return true;
-      return typeof p.lastSeen === "number" && (Date.now() - p.lastSeen) < STALE_MS;
-    }
-    function getActivePlayers() {
-      return Object.entries(state.players || {}).filter(([id, p]) => isAlive(id, p));
-    }
-    function getDeadIds() {
-      return Object.entries(state.players || {}).filter(([id, p]) => !isAlive(id, p)).map(([id]) => id).sort();
-    }
-
-    function attachBus() {
-      bus.close();
-      bus = new BroadcastChannel("mideum_liar_" + roomCode);
-      bus.onmessage = (ev) => { if (ev.data?.state) { state = ev.data.state; render(); } };
-    }
-
-    function syncMeta(patch) {
-      state.meta = { ...state.meta, ...patch };
-      render();
-      if (db) update(ref(db, `liarRooms/${roomCode}/meta`), patch);
-      else bus.postMessage({ state });
-    }
-
-    function addMsg(type, text) {
-      const msg = { type, text, at: Date.now() };
-      if (db) push(ref(db, `liarRooms/${roomCode}/messages`), msg);
-      else {
-        state.messages["m_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5)] = msg;
-        bus.postMessage({ state });
-        render();
-      }
-    }
-
-    function bindFirebase() {
-      if (!db) return;
-      if (typeof unsubRoom === "function") unsubRoom();
-      unsubRoom = onValue(ref(db, `liarRooms/${roomCode}`), async (snap) => {
-        const val = snap.val() || {};
-        state.meta = { ...state.meta, ...(val.meta || {}) };
-        state.players = val.players || {};
-        state.messages = val.messages || {};
-        const activeIds = getActivePlayers().map(([id]) => id);
-        if (joined && activeIds.length && (!state.meta.hostId || !activeIds.includes(state.meta.hostId))) {
-          await update(ref(db, `liarRooms/${roomCode}/meta`), { hostId: myId }).catch(() => {});
-        }
-        render();
-      });
-    }
-
-    function startHeartbeat() {
-      clearInterval(heartbeat);
-      const beat = () => {
-        if (!joined) return;
-        const ts = Date.now();
-        if (db) update(ref(db, `liarRooms/${roomCode}/players/${myId}`), { lastSeen: ts }).catch(() => {});
-        else if (state.players[myId]) state.players[myId].lastSeen = ts;
-      };
-      beat();
-      heartbeat = setInterval(beat, 10000);
-    }
-
-    async function leaveRoom() {
-      clearInterval(heartbeat);
-      const remaining = Object.keys(state.players || {}).filter((id) => id !== myId);
-      const input = document.getElementById("chatInput");
-      if (input) input.value = "";
-      if (db && joined) {
-        await remove(ref(db, `liarRooms/${roomCode}/players/${myId}`)).catch(() => {});
-        if (remaining.length === 0) {
-          await update(ref(db, `liarRooms/${roomCode}/meta`), { hostId: null, phase: "waiting", word: "", liarId: null, accusedId: null, votes: {} }).catch(() => {});
-          await remove(ref(db, `liarRooms/${roomCode}/messages`)).catch(() => {});
-        }
-      } else {
-        delete state.players[myId];
-        bus.postMessage({ state });
-      }
-      state.messages = {};
-      document.getElementById("chatBox").innerHTML = "";
-      joined = false;
-      dismissedGhostKey = "";
-      document.getElementById("leaveBtn").classList.add("hidden");
-      document.getElementById("gameView").classList.add("hidden");
-      document.getElementById("lobbyView").classList.remove("hidden");
-      showBanner("방에서 나왔어요.");
-    }
-
-    window.addEventListener("pagehide", () => {
-      if (db && joined) remove(ref(db, `liarRooms/${roomCode}/players/${myId}`)).catch(() => {});
-    });
-    document.getElementById("leaveBtn").onclick = leaveRoom;
-
-    document.getElementById("copyLinkBtn").onclick = () => {
-      navigator.clipboard?.writeText(`${location.origin}${location.pathname}?room=${roomCode}`);
-      showBanner("초대 링크가 복사되었어요!");
-    };
-
-    document.getElementById("joinBtn").onclick = async () => {
-      const name = (document.getElementById("nameInput").value || "청년").trim();
-      roomCode = (document.getElementById("roomInput").value || "LIAR").toUpperCase().replace(/[^A-Z0-9]/g, "") || "LIAR";
-      document.getElementById("roomBadge").textContent = `방: ${roomCode}`;
-      document.getElementById("lobbyView").classList.add("hidden");
-      document.getElementById("gameView").classList.remove("hidden");
-      document.getElementById("leaveBtn").classList.remove("hidden");
-
-      joined = true;
-      dismissedGhostKey = "";
-      attachBus();
-      const playerObj = { name, score: 0, lastSeen: Date.now() };
-
-      if (db) {
-        bindFirebase();
-        const pRef = ref(db, `liarRooms/${roomCode}/players/${myId}`);
-        await onDisconnect(pRef).remove().catch(() => {});
-        await set(pRef, playerObj);
-        await runTransaction(ref(db, `liarRooms/${roomCode}/meta`), (cur) => {
-          const base = cur || { hostId: myId, round: 0, phase: "waiting", category: "", word: "", liarId: null, accusedId: null, turnOrder: [], turnIndex: 0, votes: {}, winner: "" };
-          const othersAlive = Object.entries(state.players || {}).some(([id, p]) => id !== myId && isAlive(id, p));
-          if (!base.hostId || !othersAlive) base.hostId = myId;
-          return base;
-        });
-      } else {
-        state.players[myId] = playerObj;
-        state.meta.hostId = myId;
-        bus.postMessage({ state });
-        render();
-      }
-      startHeartbeat();
-    };
-
-    document.getElementById("toggleHideBtn").onclick = () => {
-      hideSecret = !hideSecret;
-      render();
-    };
-
-    document.getElementById("startGameBtn").onclick = () => {
-      const activeIds = getActivePlayers().map(([id]) => id);
-      if (activeIds.length < 3) return showBanner("최소 3명 이상 모여야 시작할 수 있어요!");
-      const catSel = document.getElementById("categorySelect").value;
-      const customWord = (document.getElementById("customWordInput").value || "").trim();
-      const category = catSel === "직접입력" ? "직접 출제" : catSel;
-      const pool = WORD_BANK[catSel] || ["붕어빵", "새벽기도", "모닥불"];
-      const word = customWord || pool[Math.floor(Math.random() * pool.length)];
-      const liarId = activeIds[Math.floor(Math.random() * activeIds.length)];
-      const turnOrder = [...activeIds].sort(() => Math.random() - 0.5);
-      document.getElementById("customWordInput").value = "";
-
-      syncMeta({
-        round: (state.meta.round || 0) + 1,
-        phase: "hint",
-        category,
-        word,
-        liarId,
-        accusedId: null,
-        turnOrder,
-        turnIndex: 0,
-        votes: {},
-        winner: ""
-      });
-      addMsg("system", `🕵️ ${state.meta.round + 1}라운드 시작! 주제: [${category}] · 순서대로 힌트를 채팅에 적어주세요.`);
-    };
-
-    document.getElementById("toVoteBtn").onclick = () => {
-      syncMeta({ phase: "voting", votes: {} });
-      addMsg("system", "🗳️ 투표 시간이 시작되었습니다! 아래 참가자 카드에서 라이어를 선택해 주세요.");
-    };
-
-    document.getElementById("resetRoundBtn").onclick = () => {
-      syncMeta({ phase: "waiting", word: "", liarId: null, accusedId: null, votes: {}, winner: "" });
-      addMsg("system", "⏸ 대기 상태로 전환되었습니다.");
-    };
-
-    async function pruneGhosts() {
-      const deadIds = getDeadIds();
-      if (!deadIds.length) return showBanner("정리할 유령 인원이 없습니다.");
-      const patch = {};
-      deadIds.forEach((id) => { patch[`players/${id}`] = null; });
-      patch["meta/hostId"] = myId;
-      if (db) await update(ref(db, `liarRooms/${roomCode}`), patch);
-      else { deadIds.forEach((id) => delete state.players[id]); bus.postMessage({ state }); }
-      dismissedGhostKey = `${roomCode}:`;
-      showBanner(`유령 인원 ${deadIds.length}명을 정리했어요.`);
-      render();
-    }
-    document.getElementById("pruneBtn").onclick = pruneGhosts;
-    document.getElementById("noticePruneBtn").onclick = pruneGhosts;
-
-    document.getElementById("chatForm").onsubmit = (e) => {
-      e.preventDefault();
-      const input = document.getElementById("chatInput");
-      const text = input.value.trim();
-      if (!text) return;
-      input.value = "";
-      const me = state.players[myId]?.name || "참가자";
-      const order = state.meta.turnOrder || [];
-      const currentTurnId = order[state.meta.turnIndex || 0];
-
-      if (state.meta.phase === "hint") {
-        addMsg("hint", `💬 [힌트] ${me}: ${text}`);
-        if (currentTurnId === myId && state.meta.hostId === myId) {
-          const nextIdx = (state.meta.turnIndex + 1) % Math.max(1, order.length);
-          syncMeta({ turnIndex: nextIdx });
-        }
-      } else {
-        addMsg("chat", `${me}: ${text}`);
-      }
-    };
-
-    async function castVote(targetId) {
-      if (state.meta.phase !== "voting") return;
-      if (db) await set(ref(db, `liarRooms/${roomCode}/meta/votes/${myId}`), targetId);
-      else { state.meta.votes[myId] = targetId; bus.postMessage({ state }); render(); }
-
-      const activeIds = getActivePlayers().map(([id]) => id);
-      const votes = state.meta.votes || {};
-      if (activeIds.every((id) => votes[id]) && state.meta.hostId === myId) {
-        const counts = {};
-        activeIds.forEach((voter) => {
-          const t = votes[voter];
-          if (t) counts[t] = (counts[t] || 0) + 1;
-        });
-        const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]);
-        const topId = sorted[0]?.[0];
-        const isTie = sorted.length > 1 && sorted[0][1] === sorted[1][1];
-        if (isTie || !topId) {
-          syncMeta({ phase: "ended", winner: "liar" });
-          addMsg("win", `⚖️ 투표 동점! 라이어(${state.players[state.meta.liarId]?.name || "?"})가 생존해 승리했습니다. 제시어: ${state.meta.word}`);
-        } else if (topId === state.meta.liarId) {
-          syncMeta({ phase: "defense", accusedId: topId });
-          addMsg("system", `🎯 ${state.players[topId]?.name}님이 라이어로 지목되었습니다! 마지막 역전 찬스(제시어 맞히기)를 주세요.`);
-        } else {
-          syncMeta({ phase: "ended", winner: "liar" });
-          addMsg("win", `😈 엉뚱한 사람(${state.players[topId]?.name})이 지목됐어요! 라이어(${state.players[state.meta.liarId]?.name}) 승리! 제시어: ${state.meta.word}`);
-        }
-      }
-    }
-
-    document.getElementById("guessForm").onsubmit = async (e) => {
-      e.preventDefault();
-      if (state.meta.phase !== "defense" || state.meta.liarId !== myId) return;
-      const guess = document.getElementById("guessInput").value.trim().toLowerCase().replace(/\s+/g, "");
-      const ans = (state.meta.word || "").trim().toLowerCase().replace(/\s+/g, "");
-      document.getElementById("guessInput").value = "";
-      const liarName = state.players[myId]?.name || "라이어";
-
-      if (guess && guess === ans) {
-        if (db) await runTransaction(ref(db, `liarRooms/${roomCode}/players/${myId}/score`), (s) => (s || 0) + 20);
-        syncMeta({ phase: "ended", winner: "liar" });
-        addMsg("win", `🔥 역전 성공! 라이어 ${liarName}님이 제시어 "${state.meta.word}"를 맞혀 승리했습니다!`);
-      } else {
-        const citizens = getActivePlayers().filter(([id]) => id !== myId);
-        if (db) {
-          for (const [id] of citizens) {
-            await runTransaction(ref(db, `liarRooms/${roomCode}/players/${id}/score`), (s) => (s || 0) + 10);
-          }
-        }
-        syncMeta({ phase: "ended", winner: "citizens" });
-        addMsg("win", `🎉 검거 성공! 라이어 ${liarName}님이 오답을 적어 시민팀 승리! 정답: ${state.meta.word}`);
-      }
-    };
-
-    setInterval(() => { if (joined) render(); }, 1000);
-
-    function render() {
-      const allRaw = Object.keys(state.players || {}).length;
-      const players = getActivePlayers();
-      const deadIds = getDeadIds();
-      document.getElementById("playerCount").textContent = players.length;
-      document.getElementById("rawPlayerCount").textContent = allRaw;
-
-      const isHost = state.meta.hostId === myId;
-      document.getElementById("hostControls").classList.toggle("hidden", !isHost);
-
-      const ghostKey = `${roomCode}:${deadIds.join(",")}`;
-      document.getElementById("hostPruneNotice").classList.toggle("hidden", !(joined && isHost && deadIds.length > 0 && dismissedGhostKey !== ghostKey));
-
-      const phaseMap = { waiting: "대기", hint: "힌트 채팅", voting: "투표 중", defense: "라이어 역전 찬스", ended: "라운드 종료" };
-      document.getElementById("phaseBadge").textContent = `단계: ${phaseMap[state.meta.phase] || "대기"}`;
-      document.getElementById("roundBadge").textContent = `${state.meta.round || 0}라운드`;
-      document.getElementById("categoryBadge").textContent = `주제: ${state.meta.category || "-"}`;
-
-      const turnId = (state.meta.turnOrder || [])[state.meta.turnIndex || 0];
-      document.getElementById("turnBadge").textContent = `현재 힌트 턴: ${state.players[turnId]?.name || "-"}`;
-
-      const isLiar = state.meta.liarId === myId;
-      const secretBox = document.getElementById("secretBox");
-      const secretRole = document.getElementById("secretRole");
-      const secretWord = document.getElementById("secretWord");
-      const secretGuide = document.getElementById("secretGuide");
-
-      secretBox.classList.toggle("liar", state.meta.phase !== "waiting" && isLiar);
-      if (state.meta.phase === "waiting") {
-        secretRole.textContent = "대기중";
-        secretWord.textContent = "잠시만요";
-        secretGuide.textContent = "방장이 라운드를 시작하면 주제와 제시어가 보입니다.";
-      } else if (hideSecret) {
-        secretRole.textContent = "가림 모드";
-        secretWord.textContent = "••••";
-        secretGuide.textContent = "오른쪽 위 '가리기/보기'를 눌러 확인하세요.";
-      } else if (isLiar) {
-        secretRole.textContent = "🕵️ 당신은 라이어입니다";
-        secretWord.textContent = "???";
-        secretGuide.textContent = `주제 [${state.meta.category}]에 맞춰 들키지 않게 힌트를 적어보세요.`;
-      } else {
-        secretRole.textContent = "✅ 시민";
-        secretWord.textContent = state.meta.word || "-";
-        secretGuide.textContent = `주제 [${state.meta.category}] · 라이어를 찾아 투표하세요.`;
-      }
-
-      document.getElementById("guessBox").classList.toggle("hidden", !(state.meta.phase === "defense" && isLiar));
-
-      const revealBox = document.getElementById("revealBox");
-      if (state.meta.phase === "ended") {
-        revealBox.classList.remove("hidden");
-        const liarName = state.players[state.meta.liarId]?.name || "미상";
-        revealBox.innerHTML = `<strong>결과 공개:</strong> 라이어는 <strong>${liarName}</strong>님, 제시어는 <strong>${state.meta.word}</strong>였습니다.`;
-      } else {
-        revealBox.classList.add("hidden");
-      }
-
-      const votes = state.meta.votes || {};
-      document.getElementById("voteProgress").textContent = `투표: ${Object.keys(votes).length}/${players.length}`;
-
-      const board = document.getElementById("playerBoard");
-      board.innerHTML = "";
-      players.sort((a, b) => (b[1].score || 0) - (a[1].score || 0)).forEach(([id, p]) => {
-        const voteCount = Object.values(votes).filter((v) => v === id).length;
-        const div = document.createElement("div");
-        div.className = `p-card ${turnId === id && state.meta.phase === "hint" ? "turn" : ""}`;
-        div.innerHTML = `
-          <div class="between">
-            <span><strong>${p.name}</strong> ${state.meta.hostId === id ? "👑" : ""} ${turnId === id && state.meta.phase === "hint" ? "💬" : ""}</span>
-            <strong>${p.score || 0}점</strong>
-          </div>
-          <div style="font-size:0.78rem;color:var(--muted);">득표: ${voteCount}표 ${votes[myId] === id ? "· 내 선택" : ""}</div>
-        `;
-        if (state.meta.phase === "voting" && id !== myId) {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = votes[myId] === id ? "btn-primary" : "btn-soft";
-          btn.style.padding = "5px 8px";
-          btn.style.fontSize = "0.78rem";
-          btn.textContent = votes[myId] === id ? "투표 완료" : "라이어 투표";
-          btn.onclick = () => castVote(id);
-          div.appendChild(btn);
-        }
-        if (isHost && state.meta.phase === "hint" && id !== turnId) {
-          const turnBtn = document.createElement("button");
-          turnBtn.type = "button";
-          turnBtn.className = "btn-mint";
-          turnBtn.style.padding = "4px 8px";
-          turnBtn.style.fontSize = "0.75rem";
-          turnBtn.textContent = "힌트 턴 지정";
-          turnBtn.onclick = () => {
-            const order = state.meta.turnOrder || [];
-            const idx = order.indexOf(id);
-            if (idx >= 0) syncMeta({ turnIndex: idx });
-            else syncMeta({ turnOrder: [id, ...order], turnIndex: 0 });
-          };
-          div.appendChild(turnBtn);
-        }
-        board.appendChild(div);
-      });
-
-      const chatBox = document.getElementById("chatBox");
-      chatBox.innerHTML = "";
-      Object.values(state.messages || {}).slice(-80).forEach((m) => {
-        const div = document.createElement("div");
-        div.className = `msg ${m.type || ""}`;
-        div.textContent = m.text;
-        chatBox.appendChild(div);
-      });
-      chatBox.scrollTop = chatBox.scrollHeight;
-    }
+    applyLinks();
   </script>
 </body>
 </html>
