@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>라이어게임</title>
   <meta property="og:title" content="라이어게임" />
-  <meta property="og:description" content="믿음부 추리 채팅 라이어게임" />
+  <meta property="og:description" content="추리 채팅 라이어게임" />
   <meta property="og:type" content="website" />
   <style>
     :root {
@@ -155,7 +155,7 @@
       <div>
         <div class="chapter-tag">CHAPTER IV · THE PARLOR OF SUSPECTS</div>
         <h1>🕵️ 라이어게임</h1>
-        <div style="font-size:0.84rem;color:var(--muted);">추리소설 서재 에디션 · 랜덤 1바퀴 진술 · 기밀 단서 카드 · 지목 투표</div>
+        <div style="font-size:0.84rem;color:var(--muted);">추리소설 서재 에디션 · 방장 설정 N바퀴 진술 · 기밀 단서 카드 · 지목 투표</div>
       </div>
       <div class="row">
         <span id="connBadge" class="stamp">기록 확인중</span>
@@ -187,9 +187,16 @@
               <option value="동물">🦊 동물</option>
               <option value="기타">✒️ 기타(직접입력)</option>
             </select>
-            <input id="lobbyCustomWordInput" class="word-sync" placeholder="직접 입력(기타)" style="width:170px;" />
+            <input id="lobbyCustomWordInput" class="word-sync" placeholder="직접 입력(기타)" style="width:155px;" />
+            <select id="lobbyRoundsSelect" class="rounds-sync" title="진술 턴 횟수">
+              <option value="1">1회 진술</option>
+              <option value="2" selected>2회 진술</option>
+              <option value="3">3회 진술</option>
+              <option value="4">4회 진술</option>
+              <option value="5">5회 진술</option>
+            </select>
           </div>
-          <div style="font-size:0.8rem;color:var(--muted);">음식 · 성경인물 · 영화 · 스포츠 · 동물 · 기타(직접입력) 중 선택합니다.</div>
+          <div style="font-size:0.8rem;color:var(--muted);">음식 · 성경인물 · 영화 · 스포츠 · 동물 · 기타(직접입력) 및 진술 횟수를 선택합니다.</div>
         </div>
       </div>
     </section>
@@ -201,7 +208,7 @@
             <span id="roundBadge" class="stamp">0장</span>
             <span id="categoryBadge" class="stamp ok">주제: -</span>
             <span id="turnBadge" class="stamp warn">현재 진술: -</span>
-            <span id="orderProgressBadge" class="stamp">순서: 0/0명</span>
+            <span id="orderProgressBadge" class="stamp">순서: 0/0턴 (0/1회차)</span>
           </div>
           <div id="hostControls" class="row hidden">
             <button id="startGameBtn" class="btn-primary" type="button">수사 개시 / 새 라운드</button>
@@ -223,10 +230,17 @@
               <option value="동물">🦊 동물</option>
               <option value="기타">✒️ 기타(직접입력)</option>
             </select>
-            <input id="hostCustomWordInput" class="word-sync" placeholder="직접 제시어 입력(기타)" style="min-width:190px;flex:1;max-width:280px;" />
+            <input id="hostCustomWordInput" class="word-sync" placeholder="직접 제시어 입력(기타)" style="min-width:170px;flex:1;max-width:240px;" />
+            <select id="hostRoundsSelect" class="rounds-sync" title="진술 턴 횟수">
+              <option value="1">1회 진술</option>
+              <option value="2" selected>2회 진술</option>
+              <option value="3">3회 진술</option>
+              <option value="4">4회 진술</option>
+              <option value="5">5회 진술</option>
+            </select>
             <button id="applyCaseBtn" class="btn-warn" type="button">사건 설정 적용</button>
           </div>
-          <span id="caseStatusHint" style="font-size:0.78rem;color:var(--light-muted);">선택한 주제가 다음 라운드에 반영됩니다.</span>
+          <span id="caseStatusHint" style="font-size:0.78rem;color:var(--light-muted);">방장이 진술 턴(1~5회)과 주제를 자유롭게 설정합니다.</span>
         </div>
       </div>
 
@@ -256,7 +270,7 @@
         <div class="panel-dark">
           <div class="between" style="margin-bottom:8px;">
             <strong style="font-family:var(--serif);">증언 · 추리 기록</strong>
-            <span style="font-size:0.78rem;color:var(--light-muted);">진술 단계 1인 1회 발언</span>
+            <span id="speechLimitHint" style="font-size:0.78rem;color:var(--light-muted);">진술 단계 1인 2회 발언</span>
           </div>
           <div id="chatBox" class="chat-box"></div>
           <form id="chatForm" class="row" style="margin-top:8px;">
@@ -338,7 +352,8 @@
     let state = {
       meta: {
         hostId: null, round: 0, phase: "waiting", category: "음식", word: "",
-        liarId: null, accusedId: null, turnOrder: [], turnIndex: 0, spokenIds: {}, votes: {}, winner: ""
+        liarId: null, accusedId: null, turnOrder: [], turnIndex: 0,
+        roundTotal: 2, spokenCounts: {}, votes: {}, winner: ""
       },
       players: {},
       messages: {}
@@ -353,6 +368,11 @@
       showBanner._t = setTimeout(() => { bannerEl.style.display = "none"; }, ms);
     }
 
+    function clampRounds(v) {
+      const n = Number(v);
+      return Number.isFinite(n) ? Math.min(5, Math.max(1, Math.round(n))) : 2;
+    }
+
     function syncCategoryInputs(val) {
       document.querySelectorAll(".category-sync").forEach((el) => { el.value = val; });
       const isCustom = val === "기타";
@@ -364,11 +384,25 @@
     function syncWordInputs(val) {
       document.querySelectorAll(".word-sync").forEach((el) => { el.value = val; });
     }
+    function syncRoundsInputs(val) {
+      const clamped = String(clampRounds(val));
+      document.querySelectorAll(".rounds-sync").forEach((el) => { el.value = clamped; });
+    }
     document.querySelectorAll(".category-sync").forEach((el) => {
       el.addEventListener("change", (e) => syncCategoryInputs(e.target.value));
     });
     document.querySelectorAll(".word-sync").forEach((el) => {
       el.addEventListener("input", (e) => syncWordInputs(e.target.value));
+    });
+    document.querySelectorAll(".rounds-sync").forEach((el) => {
+      el.addEventListener("change", (e) => {
+        const rounds = clampRounds(e.target.value);
+        syncRoundsInputs(rounds);
+        if (joined && state.meta.hostId === myId) {
+          syncMeta({ roundTotal: rounds });
+          addMsg("system", `🕵️ 방장이 진술 턴을 ${rounds}회로 설정했습니다.`);
+        }
+      });
     });
 
     function getSelectedCategory() {
@@ -376,6 +410,9 @@
     }
     function getCustomWord() {
       return (document.getElementById("hostCustomWordInput").value || document.getElementById("lobbyCustomWordInput").value || "").trim();
+    }
+    function getSelectedRounds() {
+      return clampRounds(document.getElementById("hostRoundsSelect").value || document.getElementById("lobbyRoundsSelect").value || state.meta.roundTotal || 2);
     }
 
     function shuffleIds(ids) {
@@ -385,6 +422,15 @@
         [arr[i], arr[j]] = [arr[j], arr[i]];
       }
       return arr;
+    }
+
+    function buildTurnQueue(activeIds, rounds) {
+      const totalRounds = clampRounds(rounds);
+      const queue = [];
+      for (let r = 0; r < totalRounds; r++) {
+        queue.push(...shuffleIds(activeIds));
+      }
+      return queue;
     }
 
     function isAlive(id, p) {
@@ -458,7 +504,7 @@
       if (db && joined) {
         await remove(ref(db, `liarRooms/${roomCode}/players/${myId}`)).catch(() => {});
         if (remaining.length === 0) {
-          await update(ref(db, `liarRooms/${roomCode}/meta`), { hostId: null, phase: "waiting", word: "", liarId: null, accusedId: null, spokenIds: {}, votes: {} }).catch(() => {});
+          await update(ref(db, `liarRooms/${roomCode}/meta`), { hostId: null, phase: "waiting", word: "", liarId: null, accusedId: null, spokenCounts: {}, votes: {} }).catch(() => {});
           await remove(ref(db, `liarRooms/${roomCode}/messages`)).catch(() => {});
         }
       } else {
@@ -490,6 +536,7 @@
       roomCode = (document.getElementById("roomInput").value || "LIAR").toUpperCase().replace(/[^A-Z0-9]/g, "") || "LIAR";
       const initCat = getSelectedCategory();
       const initWord = getCustomWord();
+      const initRounds = getSelectedRounds();
       document.getElementById("roomBadge").textContent = `사건부: ${roomCode}`;
       document.getElementById("lobbyView").classList.add("hidden");
       document.getElementById("gameView").classList.remove("hidden");
@@ -506,11 +553,16 @@
         await onDisconnect(pRef).remove().catch(() => {});
         await set(pRef, playerObj);
         await runTransaction(ref(db, `liarRooms/${roomCode}/meta`), (cur) => {
-          const base = cur || { hostId: myId, round: 0, phase: "waiting", category: initCat, word: initWord, liarId: null, accusedId: null, turnOrder: [], turnIndex: 0, spokenIds: {}, votes: {}, winner: "" };
+          const base = cur || {
+            hostId: myId, round: 0, phase: "waiting", category: initCat, word: initWord,
+            liarId: null, accusedId: null, turnOrder: [], turnIndex: 0,
+            roundTotal: initRounds, spokenCounts: {}, votes: {}, winner: ""
+          };
           const othersAlive = Object.entries(state.players || {}).some(([id, p]) => id !== myId && isAlive(id, p));
           if (!base.hostId || !othersAlive) {
             base.hostId = myId;
             base.category = initCat;
+            base.roundTotal = initRounds;
             if (initWord) base.word = initWord;
           }
           return base;
@@ -519,6 +571,7 @@
         state.players[myId] = playerObj;
         state.meta.hostId = myId;
         state.meta.category = initCat;
+        state.meta.roundTotal = initRounds;
         if (initWord) state.meta.word = initWord;
         bus.postMessage({ state });
         render();
@@ -530,14 +583,15 @@
       if (state.meta.hostId !== myId) return;
       const catSel = getSelectedCategory();
       const customWord = getCustomWord();
+      const roundTotal = getSelectedRounds();
       const categoryLabel = catSel === "기타" ? "기타(직접입력)" : catSel;
       const pool = WORD_BANK[catSel] || WORD_BANK["기타"];
       const nextWord = customWord || pool[Math.floor(Math.random() * pool.length)];
 
-      syncMeta({ category: categoryLabel, word: nextWord });
-      document.getElementById("caseStatusHint").textContent = `적용됨: [${categoryLabel}] · ${customWord ? "직접 입력 제시어 반영" : "랜덤 제시어 준비"}`;
-      addMsg("system", `📌 방장이 사건 설정을 변경했습니다. 주제: [${categoryLabel}]`);
-      showBanner(`사건 설정 적용: ${categoryLabel}`, 1800);
+      syncMeta({ category: categoryLabel, word: nextWord, roundTotal });
+      document.getElementById("caseStatusHint").textContent = `적용됨: [${categoryLabel}] · 진술 ${roundTotal}회`;
+      addMsg("system", `📌 방장이 사건 설정을 변경했습니다. 주제: [${categoryLabel}] · 진술 ${roundTotal}회`);
+      showBanner(`적용: ${categoryLabel} (${roundTotal}회 진술)`, 1800);
     };
 
     document.getElementById("toggleHideBtn").onclick = () => { hideSecret = !hideSecret; render(); };
@@ -547,24 +601,29 @@
       if (activeIds.length < 3) return showBanner("최소 3명 이상 모여야 시작할 수 있습니다.");
       const catSel = getSelectedCategory();
       const customWord = getCustomWord();
+      const roundTotal = getSelectedRounds();
       const category = catSel === "기타" ? "기타(직접입력)" : catSel;
       const pool = WORD_BANK[catSel] || WORD_BANK["기타"];
       const word = customWord || pool[Math.floor(Math.random() * pool.length)];
       const liarId = activeIds[Math.floor(Math.random() * activeIds.length)];
-      const turnOrder = shuffleIds(activeIds);
+      const turnOrder = buildTurnQueue(activeIds, roundTotal);
       syncWordInputs("");
 
       const nextRound = (state.meta.round || 0) + 1;
-      syncMeta({ round: nextRound, phase: "hint", category, word, liarId, accusedId: null, turnOrder, turnIndex: 0, spokenIds: {}, votes: {}, winner: "" });
-      addMsg("system", `🎲 제${nextRound}장 개막 · 주제 [${category}] · 첫 진술: ${state.players[turnOrder[0]]?.name || "첫 번째"}님`);
+      syncMeta({
+        round: nextRound, phase: "hint", category, word, liarId, accusedId: null,
+        turnOrder, turnIndex: 0, roundTotal, spokenCounts: {}, votes: {}, winner: ""
+      });
+      addMsg("system", `🎲 제${nextRound}장 개막 · 주제 [${category}] · 진술 ${roundTotal}회 · 첫 진술: ${state.players[turnOrder[0]]?.name || "첫 번째"}님`);
     };
 
     document.getElementById("reshuffleBtn").onclick = () => {
       const activeIds = getActivePlayers().map(([id]) => id);
       if (activeIds.length < 2) return showBanner("순서를 섞을 인원이 부족합니다.");
-      const turnOrder = shuffleIds(activeIds);
-      syncMeta({ turnOrder, turnIndex: 0, spokenIds: {} });
-      addMsg("system", `🔀 진술 순서 재편성: ${turnOrder.map((id) => state.players[id]?.name || "참가자").join(" → ")}`);
+      const roundTotal = clampRounds(state.meta.roundTotal || getSelectedRounds());
+      const turnOrder = buildTurnQueue(activeIds, roundTotal);
+      syncMeta({ turnOrder, turnIndex: 0, roundTotal, spokenCounts: {} });
+      addMsg("system", `🔀 진술 순서 재편성 (${roundTotal}회차 큐 초기화)`);
     };
 
     document.getElementById("toVoteBtn").onclick = () => {
@@ -573,7 +632,7 @@
     };
 
     document.getElementById("resetRoundBtn").onclick = () => {
-      syncMeta({ phase: "waiting", word: "", liarId: null, accusedId: null, spokenIds: {}, votes: {}, winner: "" });
+      syncMeta({ phase: "waiting", word: "", liarId: null, accusedId: null, spokenCounts: {}, votes: {}, winner: "" });
       addMsg("system", "⏸ 대기 상태로 전환되었습니다.");
     };
 
@@ -602,20 +661,23 @@
       const order = (state.meta.turnOrder || []).filter((id) => isAlive(id, state.players[id]));
       const idx = Math.min(state.meta.turnIndex || 0, Math.max(0, order.length - 1));
       const currentTurnId = order[idx];
-      const spoken = state.meta.spokenIds || {};
+      const roundTotal = clampRounds(state.meta.roundTotal || 2);
+      const spokenCounts = { ...(state.meta.spokenCounts || {}) };
+      const myCount = spokenCounts[myId] || 0;
 
       if (state.meta.phase === "hint") {
         if (currentTurnId !== myId) return showBanner(`지금은 ${state.players[currentTurnId]?.name || "다른 참가자"}님 차례입니다.`, 1500);
-        if (spoken[myId]) return showBanner("이번 라운드 진술은 이미 마쳤습니다.", 1500);
+        if (myCount >= roundTotal) return showBanner(`이번 라운드 진술(${roundTotal}회)을 모두 마쳤습니다.`, 1500);
         input.value = "";
-        addMsg("hint", `✒️ [${idx + 1}/${order.length}] ${me}: ${text}`);
-        const nextSpoken = { ...spoken, [myId]: true };
+        const nextCount = myCount + 1;
+        spokenCounts[myId] = nextCount;
+        addMsg("hint", `✒️ [${nextCount}/${roundTotal}회 · ${idx + 1}/${order.length}턴] ${me}: ${text}`);
         if (idx + 1 >= order.length) {
-          syncMeta({ spokenIds: nextSpoken, turnIndex: idx });
-          addMsg("system", "✅ 전원 진술 완료! 방장님, [지목 투표]를 눌러주세요.");
+          syncMeta({ spokenCounts, turnIndex: idx });
+          addMsg("system", `✅ ${roundTotal}회차 전원 진술 완료! 방장님, [지목 투표]를 눌러주세요.`);
           showBanner("전원 진술이 끝났습니다. 투표를 시작하세요.", 2400);
         } else {
-          syncMeta({ spokenIds: nextSpoken, turnIndex: idx + 1 });
+          syncMeta({ spokenCounts, turnIndex: idx + 1 });
         }
         return;
       }
@@ -683,6 +745,11 @@
       document.getElementById("hostControls").classList.toggle("hidden", !isHost);
       document.getElementById("hostCaseBar").classList.toggle("hidden", !isHost);
 
+      const roundTotal = clampRounds(state.meta.roundTotal || 2);
+      syncRoundsInputs(roundTotal);
+      document.querySelectorAll(".rounds-sync").forEach((el) => { el.disabled = joined && !isHost; });
+      document.getElementById("speechLimitHint").textContent = `진술 단계 1인 ${roundTotal}회 발언`;
+
       const ghostKey = `${roomCode}:${deadIds.join(",")}`;
       document.getElementById("hostPruneNotice").classList.toggle("hidden", !(joined && isHost && deadIds.length > 0 && dismissedGhostKey !== ghostKey));
 
@@ -692,27 +759,29 @@
       document.getElementById("categoryBadge").textContent = `주제: ${state.meta.category || "-"}`;
 
       const order = (state.meta.turnOrder || []).filter((id) => isAlive(id, state.players[id]));
-      const spoken = state.meta.spokenIds || {};
-      const turnId = order[state.meta.turnIndex || 0];
-      const spokenCount = order.filter((id) => spoken[id]).length;
+      const spokenCounts = state.meta.spokenCounts || {};
+      const turnIdx = Math.min(state.meta.turnIndex || 0, Math.max(0, order.length - 1));
+      const turnId = order[turnIdx];
+      const curCycle = players.length ? Math.min(roundTotal, Math.floor(turnIdx / players.length) + 1) : 1;
 
       document.getElementById("turnBadge").textContent = `현재 진술: ${state.players[turnId]?.name || "-"}`;
-      document.getElementById("orderProgressBadge").textContent = `순서: ${spokenCount}/${order.length}명`;
+      document.getElementById("orderProgressBadge").textContent = `순서: ${Math.min(turnIdx + (order.length ? 1 : 0), order.length)}/${order.length}턴 (${curCycle}/${roundTotal}회차)`;
 
-      document.getElementById("turnQueueBar").innerHTML = order.map((id, i) => {
-        const name = state.players[id]?.name || "참가자";
-        const mark = spoken[id] ? "✓" : (id === turnId && state.meta.phase === "hint" ? "▶" : `${i + 1}`);
-        const cls = id === turnId && state.meta.phase === "hint" ? "stamp warn" : (spoken[id] ? "stamp ok" : "stamp");
-        return `<span class="${cls}">${mark} ${name}</span>`;
+      document.getElementById("turnQueueBar").innerHTML = players.map(([id, p], i) => {
+        const cnt = spokenCounts[id] || 0;
+        const isCurrent = id === turnId && state.meta.phase === "hint";
+        const mark = isCurrent ? "▶" : (cnt >= roundTotal ? "✓" : `${i + 1}`);
+        const cls = isCurrent ? "stamp warn" : (cnt >= roundTotal ? "stamp ok" : "stamp");
+        return `<span class="${cls}">${mark} ${p.name} (${cnt}/${roundTotal})</span>`;
       }).join("");
 
       const chatInput = document.getElementById("chatInput");
       const sendBtn = document.getElementById("sendBtn");
       if (state.meta.phase === "hint") {
-        const myTurn = turnId === myId && !spoken[myId];
+        const myTurn = turnId === myId && (spokenCounts[myId] || 0) < roundTotal;
         chatInput.disabled = !myTurn;
         sendBtn.disabled = !myTurn;
-        chatInput.placeholder = myTurn ? "내 차례입니다. 단서 1줄을 남기세요..." : `${state.players[turnId]?.name || "다른 사람"}님 진술 대기 중...`;
+        chatInput.placeholder = myTurn ? `내 차례입니다. (${(spokenCounts[myId] || 0) + 1}/${roundTotal}회차 단서)` : `${state.players[turnId]?.name || "다른 사람"}님 진술 대기 중...`;
       } else {
         chatInput.disabled = false;
         sendBtn.disabled = false;
@@ -766,6 +835,7 @@
       board.innerHTML = "";
       players.sort((a, b) => (b[1].score || 0) - (a[1].score || 0)).forEach(([id, p]) => {
         const voteCount = Object.values(votes).filter((v) => v === id).length;
+        const cnt = spokenCounts[id] || 0;
         const div = document.createElement("div");
         div.className = `p-card ${turnId === id && state.meta.phase === "hint" ? "turn" : ""}`;
         div.innerHTML = `
@@ -773,7 +843,7 @@
             <span><strong>${p.name}</strong> ${state.meta.hostId === id ? "👑" : ""} ${turnId === id && state.meta.phase === "hint" ? "✒️" : ""}</span>
             <strong>${p.score || 0}점</strong>
           </div>
-          <div style="font-size:0.78rem;color:var(--muted);">득표: ${voteCount}표 ${votes[myId] === id ? "· 내 지목" : ""}</div>
+          <div style="font-size:0.78rem;color:var(--muted);">진술: ${cnt}/${roundTotal}회 · 득표: ${voteCount}표 ${votes[myId] === id ? "· 내 지목" : ""}</div>
         `;
         if (state.meta.phase === "voting" && id !== myId) {
           const btn = document.createElement("button");
