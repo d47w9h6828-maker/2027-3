@@ -6,115 +6,134 @@
   <title>믿음부 라이어게임</title>
   <style>
     :root {
-      --bg: #0b0e17;
-      --bg-2: #121829;
-      --grid: rgba(148, 163, 184, 0.06);
-      --ink: #e8ecf8;
-      --muted: #8c96b5;
-      --card: rgba(18, 24, 41, 0.92);
-      --card-2: rgba(25, 33, 55, 0.95);
-      --border: rgba(148, 163, 184, 0.2);
-      --amber: #f5b700;
-      --amber-soft: rgba(245, 183, 0, 0.14);
-      --crimson: #ef476f;
-      --crimson-soft: rgba(239, 71, 111, 0.16);
-      --cyan: #38bdf8;
-      --cyan-soft: rgba(56, 189, 248, 0.14);
-      --emerald: #34d399;
-      --emerald-soft: rgba(52, 211, 153, 0.14);
+      --bg-wood: #14100c;
+      --bg-room: #1d1712;
+      --paper: #f3ead8;
+      --paper-2: #e8dcc4;
+      --ink: #231b14;
+      --muted: #6c5b4b;
+      --light-ink: #efe5d1;
+      --light-muted: #b8a88e;
+      --brass: #c99b4e;
+      --brass-soft: rgba(201, 155, 78, 0.18);
+      --crimson: #8f242c;
+      --crimson-soft: rgba(143, 36, 44, 0.16);
+      --forest: #244b3a;
+      --forest-soft: rgba(36, 75, 58, 0.15);
+      --line: rgba(201, 155, 78, 0.34);
+      --serif: "Noto Serif KR", "Batang", "Gungsuh", Georgia, serif;
+      --sans: "Pretendard", "Apple SD Gothic Neo", system-ui, sans-serif;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
-      font-family: "Pretendard", "Apple SD Gothic Neo", system-ui, sans-serif;
-      color: var(--ink);
+      font-family: var(--sans);
+      color: var(--light-ink);
       min-height: 100dvh;
       background:
-        linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 28px 28px,
-        linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 28px 28px,
-        radial-gradient(circle at 50% -10%, rgba(245, 183, 0, 0.12), transparent 45%),
-        radial-gradient(circle at 85% 20%, rgba(239, 71, 111, 0.1), transparent 40%),
-        linear-gradient(170deg, var(--bg) 0%, var(--bg-2) 100%);
+        radial-gradient(ellipse at 50% 0%, rgba(212, 163, 92, 0.18), transparent 55%),
+        radial-gradient(circle at 12% 85%, rgba(143, 36, 44, 0.14), transparent 42%),
+        repeating-linear-gradient(90deg, rgba(255,255,255,0.015) 0 2px, transparent 2px 26px),
+        linear-gradient(180deg, var(--bg-wood) 0%, var(--bg-room) 100%);
       padding: 14px;
     }
     .app { max-width: 1060px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 18px;
+    .dossier {
+      background: linear-gradient(180deg, var(--paper) 0%, var(--paper-2) 100%);
+      color: var(--ink);
+      border: 1px solid #cbb999;
+      outline: 2px solid rgba(201, 155, 78, 0.25);
+      outline-offset: -7px;
+      border-radius: 8px;
+      padding: 18px;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.62), inset 0 0 40px rgba(120, 88, 48, 0.14);
+    }
+    .panel-dark {
+      background: rgba(24, 19, 15, 0.9);
+      color: var(--light-ink);
+      border: 1px solid var(--line);
+      border-radius: 8px;
       padding: 16px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
-      backdrop-filter: blur(8px);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.52);
     }
     .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .between { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-    h1 { margin: 0; font-size: 1.35rem; letter-spacing: -0.02em; font-weight: 800; }
-    .dossier-tag {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.72rem;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--amber);
-      margin-bottom: 3px;
+    .chapter-tag {
+      font-family: var(--serif);
+      font-size: 0.74rem;
+      letter-spacing: 0.16em;
+      color: var(--crimson);
+      font-weight: 700;
+      margin-bottom: 4px;
     }
-    .badge {
+    h1, h3 { margin: 0; font-family: var(--serif); letter-spacing: -0.01em; }
+    h1 { font-size: 1.42rem; font-weight: 800; }
+    .stamp {
       display: inline-flex; align-items: center; gap: 6px;
-      padding: 5px 11px; border-radius: 8px; font-size: 0.78rem; font-weight: 700;
-      background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border); color: var(--ink);
+      padding: 4px 10px; border-radius: 3px; font-size: 0.77rem; font-weight: 800;
+      border: 1px solid rgba(74, 55, 38, 0.35); background: rgba(255, 252, 245, 0.72); color: var(--ink);
     }
-    .badge.ok { background: var(--emerald-soft); border-color: rgba(52, 211, 153, 0.35); color: var(--emerald); }
-    .badge.warn { background: var(--amber-soft); border-color: rgba(245, 183, 0, 0.4); color: var(--amber); }
-    .badge.danger { background: var(--crimson-soft); border-color: rgba(239, 71, 111, 0.4); color: #ff85a1; }
+    .stamp.ok { border-color: rgba(36, 75, 58, 0.55); background: var(--forest-soft); color: #193b2c; }
+    .stamp.warn { border-color: rgba(154, 102, 24, 0.65); background: var(--brass-soft); color: #6e4406; }
+    .stamp.danger { border-color: rgba(143, 36, 44, 0.7); background: var(--crimson-soft); color: var(--crimson); }
+    .panel-dark .stamp { background: rgba(255, 255, 255, 0.06); border-color: var(--line); color: var(--light-ink); }
+    .panel-dark .stamp.ok { color: #8fd3b3; border-color: rgba(143, 211, 179, 0.45); }
+    .panel-dark .stamp.warn { color: #ecc47a; border-color: rgba(236, 196, 122, 0.45); }
+    .panel-dark .stamp.danger { color: #f29ca4; border-color: rgba(242, 156, 164, 0.5); }
     input, select, button {
-      font: inherit; border-radius: 10px; border: 1px solid var(--border);
-      padding: 9px 12px; background: rgba(9, 13, 24, 0.85); color: var(--ink);
+      font: inherit; border-radius: 6px; border: 1px solid #9e8767;
+      padding: 9px 12px; background: #fbf6ec; color: var(--ink);
     }
-    input::placeholder { color: #647093; }
-    input:focus, select:focus { outline: none; border-color: var(--amber); box-shadow: 0 0 0 2px rgba(245, 183, 0, 0.16); }
-    button { cursor: pointer; font-weight: 700; transition: transform 0.08s ease, border-color 0.15s ease, background 0.15s ease; }
+    .panel-dark input, .panel-dark select {
+      background: #120e0b; color: var(--light-ink); border-color: var(--line);
+    }
+    input:focus, select:focus { outline: none; border-color: var(--crimson); }
+    button { cursor: pointer; font-weight: 700; transition: transform 0.08s ease, filter 0.15s ease; }
+    button:hover:not(:disabled) { filter: brightness(1.04); }
     button:active:not(:disabled) { transform: translateY(1px); }
-    button:disabled { opacity: 0.4; cursor: not-allowed; }
-    .btn-primary { background: linear-gradient(135deg, #d97706, #f5b700); border-color: #fbbf24; color: #0b0e17; }
-    .btn-soft { background: rgba(255, 255, 255, 0.06); border-color: var(--border); color: var(--ink); }
-    .btn-mint { background: var(--cyan-soft); border-color: rgba(56, 189, 248, 0.4); color: #7dd3fc; }
-    .btn-warn { background: var(--amber-soft); border-color: rgba(245, 183, 0, 0.45); color: var(--amber); }
-    .btn-danger { background: var(--crimson-soft); border-color: rgba(239, 71, 111, 0.45); color: #ff85a1; }
-    .grid-lobby { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+    button:disabled { opacity: 0.42; cursor: not-allowed; }
+    .btn-primary { background: linear-gradient(180deg, #a32a33, #7c1c23); border-color: #5b1218; color: #fdf6e7; }
+    .btn-soft { background: #e6d7bc; border-color: #9e8767; color: var(--ink); }
+    .panel-dark .btn-soft { background: rgba(255,255,255,0.08); border-color: var(--line); color: var(--light-ink); }
+    .btn-mint { background: #264d3c; border-color: #193428; color: #eef7f1; }
+    .btn-warn { background: #b48234; border-color: #7c561d; color: #fff8ea; }
+    .btn-danger { background: #7d1e25; border-color: #4f1015; color: #ffe7e9; }
+    .grid-lobby { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
     .main-grid { display: grid; grid-template-columns: 1.12fr 1.28fr; gap: 12px; }
     @media (max-width: 840px) { .main-grid { grid-template-columns: 1fr; } }
     .secret-box {
-      border-radius: 16px; padding: 20px; text-align: center;
-      border: 1px dashed rgba(245, 183, 0, 0.45);
-      background: repeating-linear-gradient(-45deg, rgba(255,255,255,0.02), rgba(255,255,255,0.02) 10px, transparent 10px, transparent 20px);
+      border-radius: 6px; padding: 20px; text-align: center;
+      border: 1px dashed var(--brass);
+      background: repeating-linear-gradient(0deg, rgba(201,155,78,0.05) 0 1px, transparent 1px 28px), rgba(14, 11, 9, 0.72);
     }
     .secret-box.liar {
-      border: 1px solid rgba(239, 71, 111, 0.65);
-      background: radial-gradient(circle at top, rgba(239, 71, 111, 0.18), rgba(15, 19, 32, 0.92));
+      border: 1px solid rgba(196, 62, 74, 0.75);
+      background: radial-gradient(circle at top, rgba(143, 36, 44, 0.26), rgba(15, 11, 9, 0.92));
     }
-    .secret-word { font-size: 1.7rem; font-weight: 900; margin: 10px 0; letter-spacing: 0.06em; color: #fff; }
+    .secret-word { font-family: var(--serif); font-size: 1.75rem; font-weight: 900; margin: 10px 0; letter-spacing: 0.08em; color: #f8efd9; }
     .chat-box {
       height: 332px; overflow-y: auto; display: flex; flex-direction: column; gap: 7px;
-      padding: 12px; border-radius: 12px; background: rgba(7, 10, 19, 0.85); border: 1px solid var(--border);
+      padding: 12px; border-radius: 6px; background: #100c09; border: 1px solid var(--line);
     }
-    .msg { padding: 8px 12px; border-radius: 10px; font-size: 0.9rem; background: var(--card-2); border: 1px solid rgba(148, 163, 184, 0.14); }
-    .msg.hint { border-left: 3px solid var(--amber); }
-    .msg.system { background: rgba(56, 189, 248, 0.08); border-color: rgba(56, 189, 248, 0.25); color: #bae6fd; font-size: 0.83rem; }
-    .msg.win { background: rgba(52, 211, 153, 0.12); border-color: rgba(52, 211, 153, 0.35); color: #6ee7b7; font-weight: 700; }
+    .msg { padding: 8px 12px; border-radius: 4px; font-size: 0.9rem; background: #1f1914; border: 1px solid rgba(201,155,78,0.18); }
+    .msg.hint { border-left: 3px solid var(--brass); }
+    .msg.system { background: rgba(201, 155, 78, 0.12); border-color: rgba(201, 155, 78, 0.35); color: #edd39c; font-family: var(--serif); font-size: 0.84rem; }
+    .msg.win { background: rgba(36, 75, 58, 0.36); border-color: rgba(143, 211, 179, 0.45); color: #bfe8d4; font-weight: 700; }
     .player-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 9px; }
     .p-card {
-      padding: 12px; border-radius: 14px; background: var(--card-2); border: 1px solid var(--border);
-      display: flex; flex-direction: column; gap: 7px; font-size: 0.86rem;
+      padding: 12px; border-radius: 6px; background: rgba(255, 252, 245, 0.65); border: 1px solid #b8a384;
+      display: flex; flex-direction: column; gap: 7px; font-size: 0.86rem; color: var(--ink);
     }
-    .p-card.turn { border-color: var(--amber); box-shadow: 0 0 0 1px rgba(245, 183, 0, 0.35); }
+    .p-card.turn { border-color: var(--crimson); box-shadow: inset 0 0 0 1px var(--crimson); background: #fff9ee; }
     .prune-notice {
-      margin-bottom: 10px; padding: 11px 14px; border-radius: 12px;
-      background: var(--amber-soft); border: 1px solid rgba(245, 183, 0, 0.5); color: #fde68a;
+      margin-bottom: 10px; padding: 11px 14px; border-radius: 6px;
+      background: rgba(143, 36, 44, 0.12); border: 1px solid var(--crimson); color: var(--crimson);
       display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
     }
     .banner {
       position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
-      z-index: 999; padding: 12px 22px; border-radius: 10px; font-weight: 800;
-      background: #141926; color: var(--amber); border: 1px solid rgba(245, 183, 0, 0.55);
+      z-index: 999; padding: 12px 22px; border-radius: 4px; font-family: var(--serif); font-weight: 800;
+      background: #f3ead8; color: var(--crimson); border: 2px solid var(--crimson);
       box-shadow: 0 16px 36px rgba(0,0,0,0.65);
       display: none; text-align: center; max-width: 92vw;
     }
@@ -125,58 +144,59 @@
   <div id="banner" class="banner"></div>
 
   <div class="app">
-    <header class="card between">
+    <header class="dossier between">
       <div>
-        <div class="dossier-tag">CASE FILE // MIDEUM INVESTIGATION</div>
+        <div class="chapter-tag">CHAPTER IV · THE PARLOR OF SUSPECTS</div>
         <h1>🕵️ 믿음부 라이어게임</h1>
-        <div style="font-size:0.83rem;color:var(--muted);">심야 추리 채팅 · 랜덤 1바퀴 순서 · 비밀 단서 카드 · 실시간 투표</div>
+        <div style="font-size:0.84rem;color:var(--muted);">추리소설 서재 에디션 · 랜덤 1바퀴 진술 · 기밀 단서 카드 · 지목 투표</div>
       </div>
       <div class="row">
-        <span id="connBadge" class="badge">연결 확인중</span>
-        <span id="phaseBadge" class="badge warn">단계: 대기</span>
-        <span id="roomBadge" class="badge ok">방: LIAR</span>
+        <span id="connBadge" class="stamp">기록 확인중</span>
+        <span id="phaseBadge" class="stamp warn">국면: 대기</span>
+        <span id="roomBadge" class="stamp ok">사건부: LIAR</span>
         <button id="leaveBtn" class="btn-danger hidden" type="button">방 나가기</button>
-        <button id="copyLinkBtn" class="btn-soft" type="button">초대 링크 복사</button>
+        <button id="copyLinkBtn" class="btn-soft" type="button">초대장 복사</button>
       </div>
     </header>
 
-    <section id="lobbyView" class="card">
+    <section id="lobbyView" class="dossier">
       <div class="grid-lobby">
         <div>
-          <h3 style="margin:0 0 8px;color:var(--amber);">용의자 / 수사관 입장</h3>
+          <h3 style="margin-bottom:8px;">용의자 명부 입장</h3>
           <div class="row" style="margin-bottom:8px;">
-            <input id="nameInput" placeholder="코드네임 (예: 민형)" maxlength="12" style="flex:1;" />
+            <input id="nameInput" placeholder="이름 (예: 민형)" maxlength="12" style="flex:1;" />
             <input id="roomInput" value="LIAR" maxlength="10" style="width:120px;text-transform:uppercase;" />
           </div>
-          <button id="joinBtn" class="btn-primary" style="width:100%;" type="button">수사 브리핑 입장</button>
+          <button id="joinBtn" class="btn-primary" style="width:100%;" type="button">응접실 입장</button>
         </div>
         <div>
-          <h3 style="margin:0 0 8px;color:var(--amber);">사건 설정 (방장 적용)</h3>
+          <h3 style="margin-bottom:8px;">라운드 설정 (방장 적용)</h3>
           <div class="row" style="margin-bottom:8px;">
             <select id="categorySelect" style="flex:1;">
-              <option value="겨울간식">🍢 겨울간식</option>
-              <option value="수련회순간">🙏 수련회순간</option>
-              <option value="직업">💼 직업</option>
-              <option value="영화·애니">🎬 영화·애니</option>
-              <option value="직접입력">✍️ 직접 입력</option>
+              <option value="음식">🍽️ 음식</option>
+              <option value="성경인물">📜 성경인물</option>
+              <option value="영화">🎬 영화</option>
+              <option value="스포츠">🏆 스포츠</option>
+              <option value="동물">🦊 동물</option>
+              <option value="기타">✒️ 기타(직접입력)</option>
             </select>
-            <input id="customWordInput" placeholder="직접 단서(선택)" style="width:150px;" />
+            <input id="customWordInput" placeholder="직접 제시어(기타·선택)" style="width:170px;" />
           </div>
-          <div style="font-size:0.78rem;color:var(--muted);">3명 이상 모이면 시작 가능하며, 입장 인원 순서가 랜덤으로 섞입니다.</div>
+          <div style="font-size:0.8rem;color:var(--muted);">3명 이상 모이면 시작 가능하며, 입장 인원 순서가 랜덤으로 섞여 한 번씩 진술합니다.</div>
         </div>
       </div>
     </section>
 
     <section id="gameView" class="hidden">
-      <div class="card between" style="margin-bottom:12px;">
+      <div class="panel-dark between" style="margin-bottom:12px;">
         <div class="row">
-          <span id="roundBadge" class="badge">0라운드</span>
-          <span id="categoryBadge" class="badge ok">주제: -</span>
-          <span id="turnBadge" class="badge warn">현재 힌트 턴: -</span>
-          <span id="orderProgressBadge" class="badge">순서: 0/0명</span>
+          <span id="roundBadge" class="stamp">0장</span>
+          <span id="categoryBadge" class="stamp ok">주제: -</span>
+          <span id="turnBadge" class="stamp warn">현재 진술: -</span>
+          <span id="orderProgressBadge" class="stamp">순서: 0/0명</span>
         </div>
         <div id="hostControls" class="row hidden">
-          <button id="startGameBtn" class="btn-primary" type="button">수사 시작 / 새 라운드</button>
+          <button id="startGameBtn" class="btn-primary" type="button">수사 개시 / 새 라운드</button>
           <button id="reshuffleBtn" class="btn-mint" type="button">순서 다시 섞기</button>
           <button id="toVoteBtn" class="btn-warn" type="button">지목 투표</button>
           <button id="resetRoundBtn" class="btn-soft" type="button">대기 전환</button>
@@ -185,53 +205,53 @@
       </div>
 
       <div class="main-grid">
-        <div class="card">
+        <div class="panel-dark">
           <div class="between" style="margin-bottom:8px;">
-            <strong>기밀 단서 카드</strong>
+            <strong style="font-family:var(--serif);">봉인된 단서 카드</strong>
             <button id="toggleHideBtn" class="btn-soft" type="button" style="padding:5px 10px;font-size:0.8rem;">가리기/보기</button>
           </div>
           <div id="secretBox" class="secret-box">
-            <div id="secretRole" class="badge">대기중</div>
+            <div id="secretRole" class="stamp">대기중</div>
             <div id="secretWord" class="secret-word">STANDBY</div>
-            <div id="secretGuide" style="font-size:0.83rem;color:var(--muted);">방장이 라운드를 시작하면 주제와 단서가 공개됩니다.</div>
+            <div id="secretGuide" style="font-size:0.83rem;color:var(--light-muted);">방장이 라운드를 시작하면 주제와 단서가 열립니다.</div>
           </div>
 
-          <div id="guessBox" class="hidden" style="margin-top:12px;padding:12px;border-radius:12px;background:var(--crimson-soft);border:1px solid rgba(239,71,111,0.55);">
-            <div style="font-weight:800;margin-bottom:6px;color:#ffb3c4;">🎯 라이어 역전 찬스! 단서를 맞히면 탈출</div>
+          <div id="guessBox" class="hidden" style="margin-top:12px;padding:12px;border-radius:6px;background:rgba(143,36,44,0.22);border:1px solid #c43e4a;">
+            <div style="font-weight:800;margin-bottom:6px;color:#ffd0d5;">🎯 라이어 역전 찬스! 제시어를 맞히면 탈출</div>
             <form id="guessForm" class="row">
               <input id="guessInput" placeholder="제시어 입력" style="flex:1;" autocomplete="off" />
               <button class="btn-danger" type="submit">최종 제출</button>
             </form>
           </div>
 
-          <div id="revealBox" class="hidden" style="margin-top:12px;padding:12px;border-radius:12px;background:var(--emerald-soft);border:1px solid rgba(52,211,153,0.45);font-size:0.88rem;"></div>
+          <div id="revealBox" class="hidden" style="margin-top:12px;padding:12px;border-radius:6px;background:rgba(36,75,58,0.34);border:1px solid #75b899;font-size:0.88rem;"></div>
         </div>
 
-        <div class="card">
+        <div class="panel-dark">
           <div class="between" style="margin-bottom:8px;">
-            <strong>심문 · 힌트 로그</strong>
-            <span style="font-size:0.78rem;color:var(--muted);">힌트 단계 1인 1회 발언</span>
+            <strong style="font-family:var(--serif);">증언 · 추리 기록</strong>
+            <span style="font-size:0.78rem;color:var(--light-muted);">진술 단계 1인 1회 발언</span>
           </div>
           <div id="chatBox" class="chat-box"></div>
           <form id="chatForm" class="row" style="margin-top:8px;">
             <input id="chatInput" placeholder="단서 또는 추리 입력..." style="flex:1;" autocomplete="off" />
-            <button id="sendBtn" class="btn-primary" type="submit">전송</button>
+            <button id="sendBtn" class="btn-primary" type="submit">기록</button>
           </form>
         </div>
       </div>
 
-      <div class="card" style="margin-top:12px;">
+      <div class="dossier" style="margin-top:12px;">
         <div id="hostPruneNotice" class="prune-notice hidden">
           <span style="font-weight:700;font-size:0.9rem;">⚠️ 유령 인원이 감지되었습니다. 방장께서는 <strong>실제 인원만 남기기</strong> 버튼을 눌러주세요.</span>
           <button id="noticePruneBtn" class="btn-danger" type="button" style="padding:6px 12px;font-size:0.82rem;">실제 인원만 남기기</button>
         </div>
         <div class="between" style="margin-bottom:8px;">
-          <strong>랜덤 진술 순서</strong>
-          <span id="voteProgress" class="badge">투표: 0/0</span>
+          <h3>랜덤 진술 순서</h3>
+          <span id="voteProgress" class="stamp">투표: 0/0</span>
         </div>
         <div id="turnQueueBar" class="row" style="margin-bottom:12px;"></div>
         <div class="between" style="margin-bottom:8px;">
-          <strong>참가자 명단 · 투표 (<span id="playerCount">0</span>명 · DB총 <span id="rawPlayerCount">0</span>)</strong>
+          <h3>용의자 명부 · 지목 (<span id="playerCount">0</span>명 · DB총 <span id="rawPlayerCount">0</span>)</h3>
         </div>
         <div id="playerBoard" class="player-grid"></div>
       </div>
@@ -246,10 +266,12 @@
 
     const STALE_MS = 20000;
     const WORD_BANK = {
-      "겨울간식": ["붕어빵", "호빵", "군고구마", "핫초코", "어묵", "계란빵", "호떡"],
-      "수련회순간": ["새벽기도", "찬양", "단체사진", "마니또", "모닥불", "조별나눔", "간식타임"],
-      "직업": ["소방관", "바리스타", "사진작가", "파일럿", "셰프", "선생님"],
-      "영화·애니": ["인사이드아웃", "센과치히로", "토이스토리", "겨울왕국", "슬램덩크"]
+      "음식": ["붕어빵", "호빵", "군고구마", "핫초코", "비빔밥", "떡볶이", "김치찌개"],
+      "성경인물": ["다윗", "모세", "에스더", "다니엘", "바울", "룻", "요셉"],
+      "영화": ["인셉션", "기생충", "인터스텔라", "태극기휘날리며", "센과치히로", "타이타닉"],
+      "스포츠": ["양궁", "축구", "마라톤", "탁구", "배드민턴", "피겨스케이팅"],
+      "동물": ["여우", "올빼미", "까마귀", "수달", "늑대", "코끼리"],
+      "기타": ["만년필", "회중시계", "등대", "유언장"]
     };
 
     const FIREBASE_CONFIG = {
@@ -277,7 +299,7 @@
     const params = new URLSearchParams(location.search);
     const initialRoom = (params.get("room") || "LIAR").toUpperCase().replace(/[^A-Z0-9]/g, "") || "LIAR";
     document.getElementById("roomInput").value = initialRoom;
-    document.getElementById("roomBadge").textContent = `방: ${initialRoom}`;
+    document.getElementById("roomBadge").textContent = `사건부: ${initialRoom}`;
 
     const myId = "u_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6);
     let roomCode = initialRoom;
@@ -399,7 +421,7 @@
       document.getElementById("leaveBtn").classList.add("hidden");
       document.getElementById("gameView").classList.add("hidden");
       document.getElementById("lobbyView").classList.remove("hidden");
-      showBanner("방에서 나왔어요.");
+      showBanner("응접실에서 나왔습니다.");
     }
 
     window.addEventListener("pagehide", () => {
@@ -409,13 +431,13 @@
 
     document.getElementById("copyLinkBtn").onclick = () => {
       navigator.clipboard?.writeText(`${location.origin}${location.pathname}?room=${roomCode}`);
-      showBanner("초대 링크가 복사되었어요.");
+      showBanner("초대장이 복사되었습니다.");
     };
 
     document.getElementById("joinBtn").onclick = async () => {
-      const name = (document.getElementById("nameInput").value || "요원").trim();
+      const name = (document.getElementById("nameInput").value || "탐정").trim();
       roomCode = (document.getElementById("roomInput").value || "LIAR").toUpperCase().replace(/[^A-Z0-9]/g, "") || "LIAR";
-      document.getElementById("roomBadge").textContent = `방: ${roomCode}`;
+      document.getElementById("roomBadge").textContent = `사건부: ${roomCode}`;
       document.getElementById("lobbyView").classList.add("hidden");
       document.getElementById("gameView").classList.remove("hidden");
       document.getElementById("leaveBtn").classList.remove("hidden");
@@ -449,11 +471,11 @@
 
     document.getElementById("startGameBtn").onclick = () => {
       const activeIds = getActivePlayers().map(([id]) => id);
-      if (activeIds.length < 3) return showBanner("최소 3명 이상 모여야 시작할 수 있어요.");
+      if (activeIds.length < 3) return showBanner("최소 3명 이상 모여야 시작할 수 있습니다.");
       const catSel = document.getElementById("categorySelect").value;
       const customWord = (document.getElementById("customWordInput").value || "").trim();
-      const category = catSel === "직접입력" ? "직접 출제" : catSel;
-      const pool = WORD_BANK[catSel] || ["붕어빵", "새벽기도", "모닥불"];
+      const category = catSel === "기타" ? "기타(직접입력)" : catSel;
+      const pool = WORD_BANK[catSel] || WORD_BANK["기타"];
       const word = customWord || pool[Math.floor(Math.random() * pool.length)];
       const liarId = activeIds[Math.floor(Math.random() * activeIds.length)];
       const turnOrder = shuffleIds(activeIds);
@@ -461,12 +483,12 @@
 
       const nextRound = (state.meta.round || 0) + 1;
       syncMeta({ round: nextRound, phase: "hint", category, word, liarId, accusedId: null, turnOrder, turnIndex: 0, spokenIds: {}, votes: {}, winner: "" });
-      addMsg("system", `🎲 ${nextRound}라운드 개시! 랜덤 순서 확정 · 첫 진술: ${state.players[turnOrder[0]]?.name || "첫 번째"}님`);
+      addMsg("system", `🎲 제${nextRound}장 개막 · 주제 [${category}] · 첫 진술: ${state.players[turnOrder[0]]?.name || "첫 번째"}님`);
     };
 
     document.getElementById("reshuffleBtn").onclick = () => {
       const activeIds = getActivePlayers().map(([id]) => id);
-      if (activeIds.length < 2) return showBanner("순서를 섞을 인원이 부족해요.");
+      if (activeIds.length < 2) return showBanner("순서를 섞을 인원이 부족합니다.");
       const turnOrder = shuffleIds(activeIds);
       syncMeta({ turnOrder, turnIndex: 0, spokenIds: {} });
       addMsg("system", `🔀 진술 순서 재편성: ${turnOrder.map((id) => state.players[id]?.name || "참가자").join(" → ")}`);
@@ -474,7 +496,7 @@
 
     document.getElementById("toVoteBtn").onclick = () => {
       syncMeta({ phase: "voting", votes: {} });
-      addMsg("system", "🗳️ 라이어 지목 투표가 열렸습니다.");
+      addMsg("system", "🗳️ 라이어 지목 투표가 시작되었습니다.");
     };
 
     document.getElementById("resetRoundBtn").onclick = () => {
@@ -491,7 +513,7 @@
       if (db) await update(ref(db, `liarRooms/${roomCode}`), patch);
       else { deadIds.forEach((id) => delete state.players[id]); bus.postMessage({ state }); }
       dismissedGhostKey = `${roomCode}:`;
-      showBanner(`유령 인원 ${deadIds.length}명을 정리했어요.`);
+      showBanner(`유령 인원 ${deadIds.length}명을 정리했습니다.`);
       render();
     }
     document.getElementById("pruneBtn").onclick = pruneGhosts;
@@ -510,15 +532,15 @@
       const spoken = state.meta.spokenIds || {};
 
       if (state.meta.phase === "hint") {
-        if (currentTurnId !== myId) return showBanner(`지금은 ${state.players[currentTurnId]?.name || "다른 참가자"}님 차례예요.`, 1500);
-        if (spoken[myId]) return showBanner("이번 라운드 힌트는 이미 한 번 말씀하셨어요.", 1500);
+        if (currentTurnId !== myId) return showBanner(`지금은 ${state.players[currentTurnId]?.name || "다른 참가자"}님 차례입니다.`, 1500);
+        if (spoken[myId]) return showBanner("이번 라운드 진술은 이미 마쳤습니다.", 1500);
         input.value = "";
-        addMsg("hint", `💬 [${idx + 1}/${order.length}] ${me}: ${text}`);
+        addMsg("hint", `✒️ [${idx + 1}/${order.length}] ${me}: ${text}`);
         const nextSpoken = { ...spoken, [myId]: true };
         if (idx + 1 >= order.length) {
           syncMeta({ spokenIds: nextSpoken, turnIndex: idx });
           addMsg("system", "✅ 전원 진술 완료! 방장님, [지목 투표]를 눌러주세요.");
-          showBanner("전원 힌트가 끝났어요. 투표를 시작하세요.", 2400);
+          showBanner("전원 진술이 끝났습니다. 투표를 시작하세요.", 2400);
         } else {
           syncMeta({ spokenIds: nextSpoken, turnIndex: idx + 1 });
         }
@@ -590,9 +612,9 @@
       const ghostKey = `${roomCode}:${deadIds.join(",")}`;
       document.getElementById("hostPruneNotice").classList.toggle("hidden", !(joined && isHost && deadIds.length > 0 && dismissedGhostKey !== ghostKey));
 
-      const phaseMap = { waiting: "대기", hint: "진술 중", voting: "투표 중", defense: "역전 찬스", ended: "종료" };
-      document.getElementById("phaseBadge").textContent = `단계: ${phaseMap[state.meta.phase] || "대기"}`;
-      document.getElementById("roundBadge").textContent = `${state.meta.round || 0}라운드`;
+      const phaseMap = { waiting: "대기", hint: "진술 중", voting: "투표 중", defense: "역전 찬스", ended: "종결" };
+      document.getElementById("phaseBadge").textContent = `국면: ${phaseMap[state.meta.phase] || "대기"}`;
+      document.getElementById("roundBadge").textContent = `${state.meta.round || 0}장`;
       document.getElementById("categoryBadge").textContent = `주제: ${state.meta.category || "-"}`;
 
       const order = (state.meta.turnOrder || []).filter((id) => isAlive(id, state.players[id]));
@@ -600,13 +622,13 @@
       const turnId = order[state.meta.turnIndex || 0];
       const spokenCount = order.filter((id) => spoken[id]).length;
 
-      document.getElementById("turnBadge").textContent = `현재 힌트 턴: ${state.players[turnId]?.name || "-"}`;
+      document.getElementById("turnBadge").textContent = `현재 진술: ${state.players[turnId]?.name || "-"}`;
       document.getElementById("orderProgressBadge").textContent = `순서: ${spokenCount}/${order.length}명`;
 
       document.getElementById("turnQueueBar").innerHTML = order.map((id, i) => {
         const name = state.players[id]?.name || "참가자";
         const mark = spoken[id] ? "✓" : (id === turnId && state.meta.phase === "hint" ? "▶" : `${i + 1}`);
-        const cls = id === turnId && state.meta.phase === "hint" ? "badge warn" : (spoken[id] ? "badge ok" : "badge");
+        const cls = id === turnId && state.meta.phase === "hint" ? "stamp warn" : (spoken[id] ? "stamp ok" : "stamp");
         return `<span class="${cls}">${mark} ${name}</span>`;
       }).join("");
 
@@ -616,7 +638,7 @@
         const myTurn = turnId === myId && !spoken[myId];
         chatInput.disabled = !myTurn;
         sendBtn.disabled = !myTurn;
-        chatInput.placeholder = myTurn ? "내 차례입니다. 단서 1줄을 입력하세요..." : `${state.players[turnId]?.name || "다른 사람"}님 진술 대기 중...`;
+        chatInput.placeholder = myTurn ? "내 차례입니다. 단서 1줄을 남기세요..." : `${state.players[turnId]?.name || "다른 사람"}님 진술 대기 중...`;
       } else {
         chatInput.disabled = false;
         sendBtn.disabled = false;
@@ -631,20 +653,22 @@
 
       secretBox.classList.toggle("liar", state.meta.phase !== "waiting" && isLiar);
       if (state.meta.phase === "waiting") {
+        secretRole.className = "stamp";
         secretRole.textContent = "STANDBY";
         secretWord.textContent = "대기 중";
-        secretGuide.textContent = "방장이 라운드를 시작하면 주제와 단서가 공개됩니다.";
+        secretGuide.textContent = "방장이 라운드를 시작하면 주제와 단서가 열립니다.";
       } else if (hideSecret) {
+        secretRole.className = "stamp warn";
         secretRole.textContent = "REDACTED";
         secretWord.textContent = "████";
         secretGuide.textContent = "오른쪽 위 '가리기/보기'로 확인하세요.";
       } else if (isLiar) {
-        secretRole.className = "badge danger";
+        secretRole.className = "stamp danger";
         secretRole.textContent = "🕵️ 라이어";
         secretWord.textContent = "???";
         secretGuide.textContent = `[${state.meta.category}] 주제에 맞춰 들키지 않게 진술하세요.`;
       } else {
-        secretRole.className = "badge ok";
+        secretRole.className = "stamp ok";
         secretRole.textContent = "✅ 시민";
         secretWord.textContent = state.meta.word || "-";
         secretGuide.textContent = `[${state.meta.category}] · 라이어를 지목하세요.`;
@@ -672,7 +696,7 @@
         div.className = `p-card ${turnId === id && state.meta.phase === "hint" ? "turn" : ""}`;
         div.innerHTML = `
           <div class="between">
-            <span><strong>${p.name}</strong> ${state.meta.hostId === id ? "👑" : ""} ${turnId === id && state.meta.phase === "hint" ? "💬" : ""}</span>
+            <span><strong>${p.name}</strong> ${state.meta.hostId === id ? "👑" : ""} ${turnId === id && state.meta.phase === "hint" ? "✒️" : ""}</span>
             <strong>${p.score || 0}점</strong>
           </div>
           <div style="font-size:0.78rem;color:var(--muted);">득표: ${voteCount}표 ${votes[myId] === id ? "· 내 지목" : ""}</div>
