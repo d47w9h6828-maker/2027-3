@@ -1,530 +1,403 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ko">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>NOIR · 라이어 게임</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>라이어 게임 · LIAR</title>
 <style>
-:root{--bg:#0d0a08;--panel:#191410;--paper:#efe3ca;--paper2:#e2d2b2;--ink:#211811;--muted:#6c5947;--brass:#c79a4b;--red:#8d232b;--green:#244c3b;--line:rgba(199,154,75,.34)}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;min-height:100dvh;color:#f2e7d2;font-family:"Pretendard","Apple SD Gothic Neo",system-ui,sans-serif;background:radial-gradient(ellipse at 50% 0,rgba(199,154,75,.18),transparent 58%),linear-gradient(180deg,#0b0806,#191410);padding:14px}
-.wrap{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
-.card{background:linear-gradient(180deg,var(--paper),var(--paper2));color:var(--ink);border:1px solid #c6b28e;border-radius:8px;padding:16px;box-shadow:0 16px 36px rgba(0,0,0,.55)}
-.dark{background:rgba(24,19,15,.94);color:#f2e7d2;border:1px solid var(--line);border-radius:8px;padding:16px;box-shadow:0 14px 30px rgba(0,0,0,.45)}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.between{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
-h1,h2,h3{margin:0;font-family:"Noto Serif KR",Georgia,serif}
-h1{font-size:1.38rem}
-.tag{font-size:.72rem;letter-spacing:.16em;color:var(--red);font-weight:800}
-.badge{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:4px;font-size:.78rem;font-weight:800;border:1px solid rgba(199,154,75,.45);background:rgba(255,250,240,.12);color:inherit}
-.card .badge{background:rgba(255,252,245,.75);color:var(--ink);border-color:rgba(80,60,40,.35)}
-.ok{border-color:rgba(116,196,158,.55)!important;color:#9ee0be!important}
-.card .ok{color:#1b4634!important;background:rgba(36,76,59,.14)!important}
-.warn{border-color:rgba(236,192,108,.6)!important;color:#f3cb7b!important}
-.card .warn{color:#784a08!important;background:rgba(199,154,75,.2)!important}
-.danger{border-color:rgba(225,109,120,.65)!important;color:#f6a4ac!important}
-.card .danger{color:var(--red)!important;background:rgba(141,35,43,.14)!important}
-input,select,button{font:inherit;border-radius:6px;border:1px solid #9d8462;padding:9px 12px;background:#fbf6ec;color:var(--ink)}
-.dark input,.dark select{background:#110d0a;color:#f2e7d2;border-color:var(--line)}
-button{cursor:pointer;font-weight:700}
-button:disabled{opacity:.42;cursor:not-allowed}
-.pri{background:linear-gradient(180deg,#a22932,#7a1b22);border-color:#571117;color:#fff7e8}
-.sec{background:#e5d5b7;color:var(--ink)}
-.dark .sec{background:rgba(255,255,255,.09);color:#f2e7d2;border-color:var(--line)}
-.mint{background:#244c3b;border-color:#173327;color:#eef8f2}
-.gold{background:#b48131;border-color:#785319;color:#fff8ea}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.main{display:grid;grid-template-columns:.92fr 1.38fr;gap:12px}
-@media(max-width:860px){.grid2,.main{grid-template-columns:1fr}}
-.secret{border:1px dashed var(--brass);border-radius:6px;padding:18px;text-align:center;background:rgba(12,9,7,.72)}
-.secret.liar{border:1px solid rgba(214,82,94,.75);background:radial-gradient(circle at top,rgba(141,35,43,.28),rgba(14,10,8,.92))}
-.word{font-family:"Noto Serif KR",Georgia,serif;font-size:1.7rem;font-weight:900;margin:10px 0;letter-spacing:.08em}
-.log{height:310px;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:7px;padding:12px;border-radius:6px;background:#0e0b08;border:1px solid var(--line)}
-.msg{padding:8px 11px;border-radius:5px;font-size:.9rem;background:#1d1712;border:1px solid rgba(199,154,75,.18);white-space:pre-wrap;word-break:break-word}
-.msg.sys{background:rgba(199,154,75,.13);color:#f1d59c;font-size:.84rem}
-.msg.win{background:rgba(36,76,59,.38);border-color:rgba(140,214,178,.5);color:#c7eedb;font-weight:700}
-.players{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:9px}
-.p{background:rgba(255,252,245,.72);color:var(--ink);border:1px solid #b6a07e;border-radius:6px;padding:11px;display:flex;flex-direction:column;gap:6px;font-size:.86rem}
-.p.turn{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red);background:#fff9ee}
-.banner{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:200;background:#f3e7cf;color:var(--red);border:2px solid var(--red);padding:10px 20px;border-radius:6px;font-weight:800;box-shadow:0 14px 32px rgba(0,0,0,.65);display:none;max-width:92vw}
-.modal{position:fixed;inset:0;z-index:150;background:rgba(7,5,4,.74);display:flex;align-items:center;justify-content:center;padding:16px}
-.modal-box{width:100%;max-width:430px;background:linear-gradient(180deg,var(--paper),var(--paper2));color:var(--ink);border:2px solid var(--brass);border-radius:10px;padding:20px;display:flex;flex-direction:column;gap:12px}
-.hidden{display:none!important}
+*{box-sizing:border-box}
+body{margin:0;background:#0b0b0c;color:#f8f3e8;font:15px/1.55 "Pretendard","Apple SD Gothic Neo","Noto Sans CJK KR",sans-serif;letter-spacing:-.035em;word-break:keep-all;overflow-wrap:anywhere;color-scheme:dark}
+body:before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(ellipse at 30% 5%,#32271c77,transparent 67%),repeating-linear-gradient(110deg,transparent 0 4px,#ffffff02 5px)}
+[hidden]{display:none!important}
+main{max-width:1130px;margin:auto;padding:0 32px 36px}
+header,.row,.flex,.person,.brand{display:flex;align-items:center;gap:10px}
+.row,header{justify-content:space-between}
+.flex{flex-wrap:wrap}
+header{height:84px;margin-bottom:4vh;border-bottom:1px solid #ffffff16}
+.brand{font:bold 21px Georgia;letter-spacing:5px}
+.eye{width:39px;stroke:#edd09a;fill:none;stroke-width:1.5}
+small,label,.muted,p{color:#b8b5af;font-size:14px}
+p{margin:7px 0 16px}
+strong,b,.gold{color:#f4cf8d}
+.tag,em{color:#e3bd7e;font:600 11px/1.6 Arial,sans-serif;letter-spacing:2.6px}
+em{letter-spacing:1px;font-size:12px}
+.dot:before{content:"";display:inline-block;width:7px;height:7px;background:#89dabe;border-radius:50%;box-shadow:0 0 10px #8bf9d38f;margin-right:8px}
+h1,h2,h3{margin:0;letter-spacing:-.06em;line-height:1.22}
+h1{font-size:clamp(38px,4vw,56px);margin:12px 0}
+h2{font-size:29px}
+h3{font-size:19px}
+button,input,select{font:inherit;letter-spacing:inherit;color:inherit;border:1px solid #ffffff24;border-radius:12px;padding:13px 16px;background:#242426;transition:.23s;min-width:0}
+input,select{background:#0f0f11;width:100%;font-size:16px}
+button{cursor:pointer;font-weight:700;position:relative;overflow:hidden}
+button:hover:enabled{border-color:#f9d891;transform:translateY(-2px);filter:brightness(1.1)}
+button:active:enabled{transform:scale(.96)}
+button:disabled{opacity:.47;cursor:default}
+:focus-visible{outline:2px solid #f7c979;outline-offset:2px}
+.primary{background:linear-gradient(112deg,#ffe3a9,#ebb86e 65%,#ffd699);color:#251908;box-shadow:0 6px 26px #f2b85f17,inset 0 1px #fff8;border-color:#f8d899}
+.mini{font-size:13px;padding:9px 13px;border-radius:10px}
+.bare{background:none;border-color:transparent;color:#ccc6ba}
+#lobby{display:grid;grid-template-columns:1.12fr 1fr;background:#101011;border-radius:26px;border:1px solid #ab926333;overflow:hidden;box-shadow:0 32px 90px #0007}
+.poster{position:relative;display:grid;align-content:center;isolation:isolate;overflow:hidden;padding:24px}
+#art{width:100%;display:block}
+.posterText{position:absolute;bottom:7%;text-align:center;width:100%;font:italic 20px Georgia;letter-spacing:1px;color:#ffe0ab}
+.entry{padding:clamp(32px,4.5vw,68px);background:linear-gradient(145deg,#1e1d1c,#151516 73%);border-left:1px solid #ffffff0a}
+label{display:block;margin:21px 0 7px;font-weight:600}
+.wide{width:100%;margin-top:22px}
+.entry .primary{height:58px;font-size:17px}
+footer{text-align:center;margin:24px auto;color:#948d82;font-size:13px}
+.grid{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(300px,1fr);gap:18px;align-items:start}
+.card,dialog{border-radius:20px;border:1px solid #ffffff18;background:linear-gradient(140deg,#1c1c1e,#141416);padding:24px;min-width:0}
+.card+.card{margin-top:16px}
+.special{background:radial-gradient(ellipse at 90% 0,#61432566,transparent 75%),#1d1b19;border-color:#d2a46844}
+#roomTop{margin-bottom:19px}
+.person{padding:14px 0;border-bottom:1px solid #ffffff10}
+.person:last-child{border:none;padding-bottom:0}
+.avatar{border:1px solid #d3ac6755;background:#352d23;color:#ffd796;border-radius:50%;width:36px;height:36px;display:grid;place-items:center;flex:none;font:16px Georgia}
+.stretch{flex:1;min-width:0}
+.red{color:#ff4d4d;text-shadow:0 0 18px #ff3b3b66}
+.live{box-shadow:0 0 0 4px #f7c87812;border-color:#ffd384}
+.msg{padding:12px 2px}
+.msg+.msg{border-top:1px solid #ffffff09}
+.msg.mine div{color:#f8dca8}
+.rule{height:1px;background:#ffffff14;margin:17px 0}
+#log{height:clamp(200px,32dvh,480px);overflow-y:auto;padding-right:8px}
+#say{margin-top:12px}
+#say button{flex:none}
+.gain{display:inline-block;color:#ffdb94;border-radius:8px;padding:3px 9px;background:#f5bf6414}
+.track{height:3px;background:#ffffff12;border-radius:10px;margin:14px 0 0;overflow:hidden}
+.track span{display:block;height:100%;background:linear-gradient(90deg,#c28942,#ffe3a2)}
+dialog{width:min(92vw,460px);color:inherit}
+dialog::backdrop{background:#000b;backdrop-filter:blur(7px)}
+#turnModal{border-color:#ffe3a9;background:radial-gradient(circle at 50% 0,#6e4c1e88,transparent 70%),linear-gradient(155deg,#252019,#121214);text-align:center;box-shadow:0 24px 80px #000c,0 0 0 1px #ffd58844}
+#turnModal h2{font-size:clamp(30px,6vw,44px);color:#ffe4a8;margin:10px 0 8px;animation:pop .32s ease-out}
+@keyframes pop{from{transform:scale(.82);opacity:0}to{transform:scale(1);opacity:1}}
+#toast{position:fixed;bottom:7vh;left:50%;translate:-50% 0;background:#f9e3bd;color:#231707;border-radius:14px;padding:12px 20px;z-index:5}
+@media(max-width:780px){main{padding:0 14px 24px}#lobby,.grid{grid-template-columns:100%}.poster{height:200px}.entry{padding:16px 22px 22px;border:none}}
 </style>
 </head>
 <body>
-<div id="banner" class="banner"></div>
-<div id="pollModal" class="modal hidden">
-  <div class="modal-box">
-    <div class="tag">ROUND POLL</div>
-    <h3 id="pollTitle">진술 1바퀴 완료</h3>
-    <div id="pollCounts" class="badge warn">추가 진술 0 · 투표 0</div>
-    <div class="row" style="display:grid;grid-template-columns:1fr 1fr">
-      <button id="pollMore" class="sec" type="button">1회 더 진술</button>
-      <button id="pollVote" class="sec" type="button">바로 투표</button>
+<main>
+  <header>
+    <div class="brand">
+      <svg class="eye" viewBox="0 0 44 36"><path d="M2 18L22 3 42 18 22 33ZM2 18Q22 0 42 18Q22 36 2 18Z"/><circle cx="22" cy="18" r="6"/><circle cx="22" cy="18" r="2" fill="#ffda96"/></svg>
+      LIAR
     </div>
-    <div id="pollTie" class="hidden" style="border-top:1px dashed rgba(80,60,40,.35);padding-top:10px">
-      <div style="font-size:.82rem;font-weight:700;color:var(--red);margin-bottom:6px">동률입니다. 방장이 결정하세요.</div>
-      <div class="row" style="display:grid;grid-template-columns:1fr 1fr">
-        <button id="tieMore" class="mint" type="button">1회 더 진술</button>
-        <button id="tieVote" class="gold" type="button">바로 투표</button>
-      </div>
-    </div>
-  </div>
-</div>
-<div class="wrap">
-  <header class="card between">
-    <div>
-      <div class="tag">NOIR PARLOR · 3+ PLAYERS</div>
-      <h1>라이어 게임</h1>
-      <div id="subInfo" style="font-size:.83rem;color:var(--muted)">최소 3명 · 바퀴별 과반수 투표 · 최종 지목 1인 1표</div>
-    </div>
-    <div class="row">
-      <span id="connBadge" class="badge">확인 중</span>
-      <span id="phaseBadge" class="badge warn">대기</span>
-      <span id="roomBadge" class="badge ok">방: -</span>
-      <button id="leaveBtn" class="pri hidden" type="button">방 나가기</button>
-      <button id="copyBtn" class="sec" type="button">초대 링크</button>
-    </div>
+    <div class="flex"><small id="conn">연결 확인 중</small><button class="mini bare" data-act="help">게임 방법</button></div>
   </header>
-  <section id="lobby" class="card grid2">
-    <div>
-      <h3 style="margin-bottom:8px">참가자 입장</h3>
-      <div class="row" style="margin-bottom:8px">
-        <input id="nameInput" placeholder="이름" maxlength="12" style="flex:1">
-        <input id="roomInput" placeholder="방 코드" maxlength="16" style="width:130px;text-transform:uppercase">
-      </div>
-      <button id="joinBtn" class="pri" style="width:100%" type="button">입장하기</button>
-      <div id="lobbyNote" style="font-size:.79rem;color:var(--muted);margin-top:8px"></div>
+
+  <section id="lobby">
+    <div class="poster">
+      <svg id="art" viewBox="0 0 400 280" aria-hidden="true">
+        <circle cx="200" cy="140" r="105" fill="none" stroke="#d6a668" stroke-width="1" opacity=".5"/>
+        <circle cx="200" cy="140" r="90" fill="#e5aa55" opacity=".2"/>
+        <path d="M120 155 Q200 100 280 155 L260 220 L140 220 Z" fill="#181512" stroke="#d6a668" stroke-width="1.5"/>
+      </svg>
+      <div class="posterText">The Liar Game</div>
     </div>
-    <div>
-      <h3 style="margin-bottom:8px">주제 선택 (방장 적용)</h3>
-      <div class="row" style="margin-bottom:8px">
-        <select id="catSelect" style="flex:1"></select>
-        <label class="badge"><input id="manualCheck" type="checkbox" style="margin:0"> 시민 직접 입력</label>
+    <form id="entry" class="entry">
+      <span class="tag">SOCIAL DEDUCTION</span>
+      <h1>LIAR</h1>
+      <p>같은 단어, 다른 진술. 누가 거짓말을 할까요?</p>
+      <label for="name">닉네임</label>
+      <input required id="name" maxlength="16" placeholder="게임에서 사용할 이름" autocomplete="off">
+      <label for="code">방 코드</label>
+      <input id="code" required pattern="[a-zA-Z0-9]{1,16}" maxlength="16" style="text-transform:uppercase;letter-spacing:3px">
+      <button id="join" class="primary wide">입장하기 →</button>
+      <div class="row" style="margin-top:16px">
+        <small>3인 이상 참여 · 코드별 독립 방</small>
+        <button type="button" data-act="new" class="mini bare gold">＋ 새 방 코드</button>
       </div>
-      <input id="customWordInput" placeholder="직접 입력 선택 시 제시어" maxlength="30" style="width:100%">
+    </form>
+  </section>
+
+  <section id="game" hidden>
+    <div id="roomTop" class="row">
+      <div><em id="num"></em><h3 id="title"></h3></div>
+      <div class="flex">
+        <button class="mini" data-act="copy">초대 링크</button>
+        <button class="mini bare" data-act="leave">나가기</button>
+      </div>
+    </div>
+    <div class="grid">
+      <div>
+        <section id="action" class="card special"></section>
+        <section id="history" class="card" hidden>
+          <div class="row"><h3>진술 기록</h3><small id="count"></small></div>
+          <div id="log" role="log"></div>
+          <form id="say" class="row">
+            <input id="text" required maxlength="180" autocomplete="off" placeholder="단서를 입력하세요">
+            <button class="primary">전송 ↑</button>
+          </form>
+          <div id="queue" class="muted" style="margin-top:10px"></div>
+        </section>
+      </div>
+      <aside>
+        <section class="card" id="board"></section>
+        <section class="card" id="controls" hidden></section>
+      </aside>
     </div>
   </section>
-  <section id="game" class="hidden" style="display:flex;flex-direction:column;gap:12px">
-    <div class="dark between">
-      <div class="row">
-        <span id="catBadge" class="badge ok">주제: -</span>
-        <span id="turnBadge" class="badge warn">차례: -</span>
-        <span id="lapBadge" class="badge">0바퀴</span>
-      </div>
-      <div id="hostBar" class="row hidden">
-        <button id="startBtn" class="pri" type="button">새 게임 시작</button>
-        <button id="moreLapBtn" class="mint" type="button">1회 더</button>
-        <button id="goVoteBtn" class="gold" type="button">투표 시작</button>
-        <button id="resetRoomBtn" class="sec" type="button">방 초기화</button>
-        <button id="pruneBtn" class="sec" type="button">미접속 정리</button>
-      </div>
-    </div>
-    <div class="main">
-      <div class="dark" style="display:flex;flex-direction:column;gap:10px">
-        <div class="between">
-          <strong>내 역할 카드</strong>
-          <button id="hideBtn" class="sec" type="button" style="padding:5px 10px;font-size:.78rem">가리기/보기</button>
-        </div>
-        <div id="secretCard" class="secret">
-          <div id="roleBadge" class="badge">대기</div>
-          <div id="wordText" class="word">-</div>
-          <div id="roleGuide" style="font-size:.82rem;color:#cbbba0"></div>
-        </div>
-        <div id="setterBox" class="hidden" style="border:1px solid var(--brass);border-radius:6px;padding:10px">
-          <div style="font-size:.82rem;font-weight:700;color:#f1d59c;margin-bottom:6px">시민 제시어 직접 입력 (라이어 제외)</div>
-          <form id="setterForm" class="row">
-            <input id="setterInput" placeholder="제시어 입력" maxlength="30" style="flex:1" autocomplete="off">
-            <button class="gold" type="submit">확정</button>
-          </form>
-        </div>
-        <div id="guessBox" class="hidden" style="border:1px solid #d6525e;border-radius:6px;padding:10px;background:rgba(141,35,43,.22)">
-          <div style="font-size:.82rem;font-weight:700;color:#ffd2d7;margin-bottom:6px">라이어 최종 추측</div>
-          <form id="guessForm" class="row">
-            <input id="guessInput" placeholder="정답 추측" maxlength="30" style="flex:1" autocomplete="off">
-            <button class="pri" type="submit">제출</button>
-          </form>
-        </div>
-        <div id="resultBox" class="hidden" style="border:1px solid #75c49e;border-radius:6px;padding:11px;background:rgba(36,76,59,.35);font-size:.86rem"></div>
-      </div>
-      <div class="dark" style="display:flex;flex-direction:column;gap:8px">
-        <div class="between">
-          <strong>진술 기록</strong>
-          <span id="turnHint" style="font-size:.78rem;color:#cbbba0"></span>
-        </div>
-        <div id="logBox" class="log"></div>
-        <form id="sayForm" class="row">
-          <input id="sayInput" placeholder="내 진술 차례에 입력" maxlength="140" style="flex:1" autocomplete="off" disabled>
-          <button id="sayBtn" class="pri" type="submit" disabled>진술</button>
-        </form>
-      </div>
-    </div>
-    <div class="card">
-      <div class="between" style="margin-bottom:8px">
-        <h3>진술 순서</h3>
-        <span id="voteStat" class="badge">투표 0/0</span>
-      </div>
-      <div id="orderBar" class="row" style="margin-bottom:12px"></div>
-      <h3 style="margin-bottom:8px">참가자 · 누적 점수 · 지목 (<span id="pCount">0</span>)</h3>
-      <div id="playersBox" class="players"></div>
-    </div>
-  </section>
-</div>
+  <footer id="foot">LIAR</footer>
+</main>
+
+<dialog id="help">
+  <div class="tag">GAME GUIDE</div>
+  <h2>게임 방법</h2>
+  <p>같은 <b>방 코드</b>로 3명 이상 모이면 방장이 게임을 시작할 수 있습니다. 코드가 다르면 완전히 다른 방으로 입장합니다.</p>
+  <p><b>1. 제시어 확인</b><br>시민은 <b>제시어만</b> 보이고, 라이어는 빨간색 <b>???</b>로 표시됩니다.</p>
+  <p><b>2. 내 차례 팝업</b><br>내 차례가 되면 큰 팝업이 뜨며, 단서를 입력해 전송합니다.</p>
+  <p><b>3. 투표와 역전</b><br>다수결로 추가 진술 또는 투표를 고릅니다. 라이어가 지목되어도 제시어를 맞히면 역전합니다.</p>
+  <p><b>라이어 승리 +20점 · 시민 승리 각 +10점</b><br>방을 나가면 본인 점수가 초기화됩니다.</p>
+  <button class="primary wide" data-act="close">확인하고 게임 시작</button>
+</dialog>
+
+<dialog id="turnModal">
+  <div class="tag">YOUR TURN</div>
+  <h2>내 차례입니다!</h2>
+  <p id="turnHintInfo">제시어를 떠올려 단서를 입력해 주세요.</p>
+  <button class="primary wide" data-act="turnOk">진술하러 가기</button>
+</dialog>
+
+<div id="toast" role="status" hidden></div>
+
 <script type="module">
-const bank={
-"음식":["붕어빵","호빵","군고구마","핫초코","비빔밥","떡볶이","김치찌개","삼겹살","치킨","피자","초밥","라면","냉면","불고기","갈비탕","짜장면","짬뽕","탕수육","마라탕","돈까스","우동","카레","김밥","순대","어묵","호떡","타코야끼","와플","티라미수","빙수","칼국수","수제비","보쌈","족발","곱창","닭갈비","찜닭","해물파전","계란말이","잡채"],
-"과일":["사과","배","바나나","포도","딸기","수박","참외","복숭아","자두","감","귤","한라봉","망고","파인애플","키위","체리","블루베리","석류","무화과","레몬","라임","라즈베리","유자","용과","두리안"],
-"성경 인물":["아담","하와","노아","아브라함","사라","이삭","리브가","야곱","라헬","요셉","모세","아론","미리암","여호수아","갈렙","드보라","기드온","삼손","룻","보아스","사무엘","다윗","솔로몬","엘리야","엘리사","이사야","예레미야","에스겔","다니엘","에스더","느헤미야","욥","세례요한","베드로","안드레","야고보","요한","바울","디모데","바나바"],
-"성경 책":["창세기","출애굽기","레위기","민수기","신명기","여호수아","사사기","룻기","사무엘상","열왕기상","역대상","에스라","느헤미야","에스더","욥기","시편","잠언","전도서","아가","이사야","예레미야","애가","에스겔","다니엘","호세아","요엘","아모스","요나","미가","하박국","마태복음","마가복음","누가복음","요한복음","사도행전","로마서","고린도전서","갈라디아서","에베소서","빌립보서","골로새서","히브리서","야고보서","베드로전서","요한계시록"],
-"성경 장소":["에덴동산","아라랏산","우르","하란","애굽","홍해","시내산","광야","가나","여리고","길갈","실로","벧엘","헤브론","예루살렘","시온산","감람산","갈릴리호수","요단강","나사렛","베들레헴","가버나움","사마리아","다메섹","안디옥","에베소","고린도","빌립보","로마","밧모섬"],
-"성경 사건":["천지창조","방주홍수","바벨탑","소명","출애굽","유월절","만나","십계명","여리고함락","다윗과골리앗","솔로몬판결","갈멜산대결","사자굴","불풀무","요나의순종","동방박사","세례","오병이어","변화산","최후의만찬","겟세마네","십자가","부활","승천","오순절","다메섹회심"],
-"성경 사물":["언약궤","등잔대","떡상","향단","번제단","물두멍","대제사장흉패","우림과둠밈","양피지","두루마리","나팔","수금","물맷돌","지팡이","옥합","기름병","그물","등불","갑옷","방패","성령의검","포도주잔","은화서른","가시관","무교병"],
-"영화":["기생충","올드보이","명량","부산행","극한직업","파묘","서울의봄","범죄도시","태극기휘날리며","공동경비구역JSA","인셉션","인터스텔라","다크나이트","타이타닉","아바타","글래디에이터","매트릭스","반지의제왕","해리포터","토이스토리","센과치히로","라라랜드","쇼생크탈출","포레스트검프","탑건","어벤져스","조커","오펜하이머","듄","코코"],
-"드라마":["도깨비","미스터션샤인","시그널","응답하라1988","더글로리","이상한변호사우영우","사랑의불시착","이태원클라쓰","킹덤","오징어게임","나의아저씨","비밀의숲","동백꽃필무렵","슬기로운의사생활","재벌집막내아들","눈물의여왕","선재업고튀어","폭싹속았수다","브레이킹배드","왕좌의게임"],
-"음악 장르":["클래식","재즈","블루스","록","메탈","발라드","힙합","알앤비","소울","레게","컨트리","포크","트로트","시티팝","일렉트로닉","하우스","테크노","오페라","가스펠","아카펠라"],
-"악기":["피아노","바이올린","첼로","콘트라베이스","플루트","클라리넷","오보에","바순","트럼펫","트롬본","호른","튜바","하프","기타","베이스기타","드럼","팀파니","실로폰","아코디언","하모니카","오카리나","가야금","거문고","대금","해금"],
-"스포츠":["축구","야구","농구","배구","테니스","탁구","배드민턴","골프","수영","양궁","펜싱","유도","태권도","복싱","레슬링","체조","육상","마라톤","스케이트","쇼트트랙","피겨","컬링","스키","스노보드","사이클","조정","클라이밍","볼링","당구","승마"],
-"동물":["사자","호랑이","표범","치타","늑대","여우","곰","판다","코끼리","기린","얼룩말","하마","코뿔소","캥거루","코알라","수달","비버","고슴도치","다람쥐","사슴","낙타","알파카","돌고래","고래","상어","문어","펭귄","독수리","부엉이","플라밍고","카멜레온","악어","거북이","두루미","공작"],
-"식물":["소나무","은행나무","벚나무","단풍나무","대나무","버드나무","동백꽃","개나리","진달래","목련","해바라기","장미","튤립","국화","백합","라벤더","코스모스","선인장","연꽃","수련","클로버","민들레","로즈마리","올리브나무","야자수"],
-"직업":["의사","간호사","약사","변호사","판사","검사","교사","교수","건축가","디자이너","사진작가","기자","작가","번역가","요리사","제빵사","바리스타","소방관","경찰관","조종사","기관사","항해사","농부","어부","목수","도예가","천문학자","고고학자","회계사","사서"],
-"나라":["대한민국","일본","중국","미국","캐나다","멕시코","브라질","아르헨티나","영국","프랑스","독일","이탈리아","스페인","포르투갈","그리스","스위스","노르웨이","스웨덴","이집트","케냐","모로코","튀르키예","인도","태국","베트남","호주","뉴질랜드","아이슬란드","페루","칠레"],
-"도시":["서울","부산","경주","전주","제주","도쿄","교토","오사카","베이징","싱가포르","방콕","뉴욕","로스앤젤레스","샌프란시스코","밴쿠버","런던","파리","로마","바르셀로나","베를린","빈","프라하","취리히","이스탄불","카이로","시드니","두바이","리우데자네이루"],
-"자연 경관":["설악산","한라산","지리산","백두산","한강","나이아가라폭포","그랜드캐니언","알프스","히말라야","사하라사막","아마존","오로라","산호초","빙하","화산","동굴","협곡","초원","갯벌","온천"],
-"계절과 날씨":["봄비","꽃샘추위","장마","폭염","열대야","소나기","무지개","안개","서리","첫눈","함박눈","빙판","강풍","태풍","가을하늘","단풍","억새","낙엽","해풍","미세먼지"],
-"색깔":["진홍","주황","황금","연두","비취","하늘색","남색","보라","자주","분홍","상아색","베이지","갈색","고동","회색","은색","청동","먹색","산호색","연보라"],
-"감정":["기쁨","감사","평안","경외","설렘","그리움","뭉클함","안도","희망","용기","당황","억울함","서운함","후회","외로움","부러움","질투","두려움","초조함","만족"],
-"취미":["독서","등산","캠핑","낚시","사진","그림","서예","도예","뜨개질","목공","요리","베이킹","정원가꾸기","천체관측","보드게임","퍼즐","러닝","자전거","수영","영화감상"],
-"운동 기구":["아령","케틀벨","바벨","러닝머신","요가매트","줄넘기","철봉","평행봉","농구골대","배구네트","탁구대","골프채","테니스라켓","야구글러브","양궁활","펜싱검","스케이트보드","킥보드","서핑보드","헬스자전거"],
-"탈것":["자전거","오토바이","승용차","버스","트럭","구급차","소방차","택시","기차","지하철","전동킥보드","여객선","요트","잠수함","여객기","헬리콥터","열기구","케이블카","트램","경운기"],
-"건축물":["고궁","한옥","성당","종탑","등대","박물관","도서관","천문대","오페라하우스","콜로세움","피라미드","만리장성","타지마할","파르테논","다보탑","석굴암","교량","댐","온실","수족관"],
-"가구와 조명":["책상","의자","소파","침대","옷장","책장","화장대","식탁","스툴","해먹","샹들리에","스탠드","벽등","랜턴","촛대","모빌","커튼","카펫","좌탁","문갑"],
-"주방 도구":["도마","식칼","냄비","프라이팬","압력솥","주전자","국자","뒤집개","채반","절구","강판","거품기","밀대","계량컵","머그컵","찻잔","다기세트","도시락통","보온병","병따개"],
-"문구와 도구":["만년필","볼펜","연필","지우개","자","컴퍼스","각도기","스테이플러","펀치","가위","커터칼","풀","테이프","형광펜","포스트잇","노트","다이어리","도장","돋보기","줄자"],
-"의류와 장신구":["코트","트렌치코트","가디건","니트","셔츠","원피스","청바지","한복","두루마기","목도리","장갑","모자","벨트","넥타이","브로치","반지","목걸이","귀걸이","손목시계","선글라스"],
-"화폐와 경제":["동전","지폐","수표","신용카드","저금통","금괴","환율","예금","적금","이자","배당","영수증","장부","가계부","예산","기부","장학금","경매","시장","관세"],
-"시간과 절기":["새벽","정오","황혼","자정","모래시계","회중시계","해시계","달력","설날","정월대보름","한식","단오","칠석","추석","동지","주일","안식일","대림절","사순절","성탄절"],
-"신화와 전설":["유니콘","피닉스","용","페가수스","그리핀","인어","세이렌","미네르바","골렘","트롤","요정","난쟁이","거인","스핑크스","미노타우로스","케르베로스","발키리","해태","현무","청룡"],
-"보석과 광물":["다이아몬드","루비","사파이어","에메랄드","진주","호박","옥","자수정","토파즈","오팔","터키석","흑요석","대리석","화강암","석영","수정","금","은","구리","철"],
-"게임과 놀이":["체스","바둑","장기","윷놀이","제기차기","공기놀이","투호","숨바꼭질","무궁화꽃","달리기","줄다리기","씨름","빙고","스도쿠","크로스워드","사다리타기","가위바위보","젠가","도미노","연날리기"],
-"공간과 장소":["등대","선착장","기차역","정거장","공항","온실","서점","대장간","여관","시장통","광장","골목","옥상","다락방","지하실","회랑","정자","과수원","목장","캠프파이어"],
-"사건과 상황":["정전","일식","월식","유성우","지진","해일","산불","홍수","가뭄","한파","폭설","낙뢰","신기루","메아리","일출","일몰","만조","썰물","출항","귀환"]
+const bank = {
+  "음식": ["붕어빵","호빵","군고구마","핫초코","비빔밥","떡볶이","김치찌개","삼겹살","치킨","피자","초밥","라면","냉면","불고기","갈비탕","짜장면","짬뽕","탕수육","마라탕","돈까스"],
+  "성경인물": ["다윗","모세","에스더","다니엘","바울","룻","요셉","아브라함","이삭","야곱","솔로몬","엘리야","이사야","예레미야","베드로","요한","야고보","마리아","사무엘","노아"],
+  "영화": ["인셉션","기생충","인터스텔라","타이타닉","어벤져스","다크나이트","올드보이","범죄도시","부산행","명량","극한직업","파묘","라라랜드","겨울왕국","토이스토리","해리포터"],
+  "스포츠": ["양궁","축구","마라톤","탁구","배드민턴","피겨스케이팅","야구","농구","배구","테니스","골프","수영","펜싱","유도","태권도","복싱","볼링","당구"],
+  "동물": ["여우","올빼미","까마귀","수달","늑대","코끼리","사자","호랑이","치타","기린","얼룩말","하마","곰","판다","코알라","캥거루","고래","돌고래","펭귄"],
+  "기타": ["만년필","회중시계","등대","유언장","돋보기","나침반","모래시계","열쇠","자물쇠","우산","안경","여권","지도","도서관","박물관","기차역","비행기"]
 };
-const config={
-apiKey:"AIzaSyAM9CEIzRh8IUPoYHULF1GvOtltxf6IvYc",
-authDomain:"project1-9a13d.firebaseapp.com",
-databaseURL:"https://project1-9a13d-default-rtdb.firebaseio.com",
-projectId:"project1-9a13d",
-storageBucket:"project1-9a13d.firebasestorage.app",
-messagingSenderId:"282976300248",
-appId:"1:282976300248:web:dcfed11f349e7c9d777bad",
-measurementId:"G-N021KCM2EF"
-};
-const MIN_P=3,STALE_MS=90000,SERVER=/*SERVER*/false;
-const norm=s=>String(s||"").trim().toLowerCase().replace(/\s+/g,"");
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const pickWord=(cat,rand=Math.random)=>{const a=bank[cat]||bank["음식"];return a[Math.floor(rand()*a.length)]};
-function shuffle(arr,rand=Math.random){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function isAlive(p,now){return Boolean(p&&now-p.seen<STALE_MS)}
-function activeIds(r,now){return Object.keys(r.p||{}).filter(id=>isAlive(r.p[id],now))}
-function scoreEnd(r,winner,guess=""){
- const liar=r.liar,delta={};
- for(const id of Object.keys(r.p))delta[id]=0;
- if(winner==="liar"){delta[liar]=20;r.p[liar].score=(r.p[liar].score||0)+20}
- else{for(const id of Object.keys(r.p))if(id!==liar){delta[id]=10;r.p[id].score=(r.p[id].score||0)+10}}
- return{...r,phase:"ended",winner,guess,delta,log:r.log.concat({t:"win",text:(winner==="liar"?"라이어 승리 (+20점)":"시민 승리 (각 +10점)")+" · 제시어: "+r.word+(guess?" · 추측: "+guess:"")})}
-}
-function transition(prev,id,a,now=Date.now(),rand=Math.random){
- if(!a||typeof a!=="object")return undefined;
- const r=prev?structuredClone(prev):null;
- if(a.type==="join"){
-  const name=String(a.name||"").trim().slice(0,12);
-  if(!name)return undefined;
-  const base=r||{code:a.code,seq:0,phase:"waiting",host:id,cat:"음식",manual:false,word:"",setter:null,liar:null,lap:0,order:[],turn:0,said:{},poll:{},votes:{},accused:null,winner:"",guess:"",delta:{},log:[],p:{},q:[]};
-  for(const k of Object.keys(base.p))if(!isAlive(base.p[k],now))delete base.p[k];
-  if(Object.values(base.p).some(x=>x.name===name&&x.id!==id))return undefined;
-  const prevScore=base.p[id]?.score||0;
-  base.p[id]={id,name,score:prevScore,seen:now,queued:base.phase!=="waiting"};
-  if(!base.p[base.host])base.host=id;
-  if(base.phase==="waiting")base.log.push({t:"sys",text:name+" 입장"});
-  else base.q=[...new Set([...(base.q||[]),id])];
-  return base;
- }
- if(!r||!r.p[id])return undefined;
- r.p[id].seen=now;
- if(a.type==="ping")return r;
- if(a.type==="leave"){
-  const name=r.p[id].name,wasHost=r.host===id;
-  delete r.p[id];r.q=(r.q||[]).filter(x=>x!==id);
-  const left=activeIds(r,now);
-  if(!left.length)return null;
-  if(wasHost)r.host=left[0];
-  const next={...r,log:r.log.concat({t:"sys",text:name+" 퇴장"})};
-  if(r.phase!=="waiting"&&r.phase!=="ended"){
-   next.phase="waiting";next.order=[];next.turn=0;next.said={};next.poll={};next.votes={};next.accused=null;next.setter=null;next.liar=null;
-   next.log.push({t:"sys",text:"진행 중 퇴장으로 판이 무효 처리되었습니다. 누적 점수는 유지됩니다."});
+const pick = a => a[Math.floor(Math.random()*a.length)];
+const shuffle = ids => { const a=[...ids]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+const norm = s => s.normalize('NFC').toLowerCase().replace(/\s/g,'');
+const playing = r => !['waiting','ended'].includes(r.phase);
+
+function transition(raw, id, a, now=Date.now()) {
+  const r = structuredClone(raw || { phase:'waiting', seq:0, rev:0, cat:'음식' });
+  const p = r.p ??= {}, ids = () => Object.keys(p).sort(), t = a.type, v = typeof a.value==='string' ? a.value.trim() : '';
+  const reset = () => { for (const k of Object.keys(r)) if (!['seq','host','p','cat','rev'].includes(k)) delete r[k]; r.phase='waiting'; };
+  function clean() {
+    if (!p[r.host]) r.host = ids()[0] || null;
+    if (playing(r) && r.order.some(x => !p[x])) { reset(); r.note = '참가자가 나가 이번 판을 중단했습니다. 누적 점수는 유지됩니다.'; }
   }
-  return next;
- }
- if(a.type==="prune"){
-  if(r.host!==id)return undefined;
-  const dead=Object.keys(r.p).filter(k=>!isAlive(r.p[k],now));
-  if(!dead.length)return r;
-  for(const k of dead)delete r.p[k];
-  const left=activeIds(r,now);
-  if(!left.length)return null;
-  r.host=left[0];
-  return{...r,log:r.log.concat({t:"sys",text:"미접속 "+dead.length+"명 정리"})};
- }
- if(a.type==="reset"){
-  if(r.host!==id)return undefined;
-  const p={};for(const k of activeIds(r,now))p[k]={...r.p[k],score:0,queued:false};
-  return{code:r.code,seq:r.seq+1,phase:"waiting",host:id,cat:r.cat,manual:false,word:"",setter:null,liar:null,lap:0,order:[],turn:0,said:{},poll:{},votes:{},accused:null,winner:"",guess:"",delta:{},log:[{t:"sys",text:"방과 점수가 초기화되었습니다."}],p,q:[]};
- }
- if(a.type==="start"){
-  if(r.host!==id)return undefined;
-  for(const k of Object.keys(r.p))if(!isAlive(r.p[k],now))delete r.p[k];
-  const ids=activeIds(r,now);
-  if(ids.length<MIN_P)return undefined;
-  const cat=bank[a.cat]?a.cat:"음식",manual=Boolean(a.manual);
-  const liar=ids[Math.floor(rand()*ids.length)];
-  const citizens=ids.filter(x=>x!==liar);
-  const setter=manual?citizens[Math.floor(rand()*citizens.length)]:null;
-  const word=manual?"":(String(a.word||"").trim()||pickWord(cat,rand));
-  const order=shuffle(ids,rand);
-  for(const k of ids)r.p[k].queued=false;
-  return{...r,seq:r.seq+1,phase:manual?"setting":"hint",host:id,cat,manual,word,setter,liar,lap:1,order,turn:0,said:{},poll:{},votes:{},accused:null,winner:"",guess:"",delta:{},q:[],log:[{t:"sys",text:(r.seq+1)+"번째 판 시작 · 주제: "+cat+(manual?" (시민 제시어 입력 대기)":"")}]};
- }
- if(a.type==="word"){
-  if(r.phase!=="setting"||r.setter!==id)return undefined;
-  const word=String(a.value||"").trim().slice(0,30);
-  if(!word)return undefined;
-  return{...r,phase:"hint",word,log:r.log.concat({t:"sys",text:"제시어가 확정되었습니다. 1바퀴 진술을 시작합니다."})};
- }
- if(a.type==="say"){
-  if(r.phase!=="hint"||a.phase!=="hint"||a.lap!==r.lap||a.seq!==r.seq)return undefined;
-  const cur=r.order[r.turn];
-  if(cur!==id||r.said[id])return undefined;
-  const text=String(a.value||"").trim().slice(0,140);
-  if(!text)return undefined;
-  const said={...r.said,[id]:text};
-  const nextTurn=r.turn+1;
-  const log=r.log.concat({t:"say",id,name:r.p[id].name,lap:r.lap,text});
-  if(nextTurn<r.order.length)return{...r,said,turn:nextTurn,log};
-  return{...r,phase:"poll",said,turn:nextTurn,poll:{},log:log.concat({t:"sys",text:r.lap+"바퀴 완료 · 추가 진술 또는 투표를 선택하세요."})};
- }
- if(a.type==="poll"){
-  if(r.phase!=="poll"||a.phase!=="poll"||a.lap!==r.lap||a.seq!==r.seq)return undefined;
-  if(a.value!=="more"&&a.value!=="vote")return undefined;
-  const poll={...r.poll,[id]:a.value};
-  const ids=activeIds(r,now);
-  const more=ids.filter(x=>poll[x]==="more").length,vote=ids.filter(x=>poll[x]==="vote").length;
-  if(more>ids.length/2)return{...r,phase:"hint",lap:r.lap+1,order:shuffle(ids,rand),turn:0,said:{},poll:{},log:r.log.concat({t:"sys",text:"과반수로 "+(r.lap+1)+"바퀴 진술을 시작합니다."})};
-  if(vote>ids.length/2)return{...r,phase:"voting",votes:{},log:r.log.concat({t:"sys",text:"과반수로 최종 지목 투표를 시작합니다."})};
-  if(more+vote===ids.length&&more!==vote){
-   return more>vote
-    ?{...r,phase:"hint",lap:r.lap+1,order:shuffle(ids,rand),turn:0,said:{},poll:{},log:r.log.concat({t:"sys",text:(r.lap+1)+"바퀴 진술을 시작합니다."})}
-    :{...r,phase:"voting",votes:{},log:r.log.concat({t:"sys",text:"최종 지목 투표를 시작합니다."})}
+  if (t==='join') {
+    for (const x of ids()) if (now - p[x].seen > 90000) delete p[x];
+    if (!ids().length) { reset(); r.seq = 0; }
+    clean();
+    if (!v || v.length>16 || ids().some(x => x!==id && p[x].name===v)) return;
+    p[id] = { name:v, score:p[id]?.score||0, seen:now };
+    r.host ||= id;
+  } else {
+    if (!p[id]) return;
+    if (t==='beat') { p[id].seen = now; if (!p[r.host] || now - p[r.host].seen > 90000) { r.host = id; r.rev++; } return r; }
+    if (t==='leave') { delete p[id]; clean(); if (!ids().length) return null; }
+    else if (t==='prune' && r.host===id) { for (const x of ids()) if (x!==id && now - p[x].seen > 90000) delete p[x]; clean(); }
+    else {
+      if (r.seq!==a.seq || r.phase!==a.phase || r.lap!==a.lap) return;
+      const host = id===r.host, member = r.order?.includes(id);
+      const lap = () => { r.lap++; r.i=0; r.order=shuffle(r.order); r.phase='hint'; delete r.poll; };
+      const finish = (winner, reason) => {
+        r.phase='ended'; r.winner=winner; r.reason=reason; r.delta={};
+        for (const x of r.order) {
+          const pts = x===r.liar ? (winner==='liar'?20:0) : (winner==='citizens'?10:0);
+          p[x].score += pts; r.delta[x] = pts;
+        }
+      };
+      if (t==='reset' && host) reset();
+      else if (t==='start' && host && !playing(r) && ids().length>=3 && bank[v]) {
+        reset(); r.cat=v; r.seq++; r.order=shuffle(ids()); r.liar=pick(r.order); r.liarName=p[r.liar].name; r.lap=0;
+        if (a.manual) { r.setter=pick(r.order.filter(x=>x!==r.liar)); r.phase='choose'; }
+        else { r.word=pick(bank[v]); lap(); }
+      } else if (t==='word' && r.phase==='choose' && member && id===r.setter && id!==r.liar && v) {
+        r.word=v; delete r.setter; lap();
+      } else if (!member) return;
+      else if (t==='say' && r.phase==='hint' && r.order[r.i]===id && v) {
+        (r.log ??= []).push({ id, name:p[id].name, text:v, lap:r.lap });
+        if (++r.i === r.order.length) r.phase='poll';
+      } else if (r.phase==='poll' && ['more','vote'].includes(v) && (t==='poll' || (t==='tie' && host && r.tie))) {
+        const poll = r.poll ??= {};
+        if (t==='poll') { if (r.tie || poll[id]) return; poll[id]=v; }
+        const n = Object.values(poll).filter(x=>x===v).length;
+        if (t==='tie' || n > r.order.length/2) { delete r.tie; if (v==='more') lap(); else r.phase='vote'; }
+        else if (Object.keys(poll).length === r.order.length) r.tie = true;
+      } else if (t==='vote' && r.phase==='vote' && r.order.includes(v) && v!==id && !r.votes?.[id]) {
+        (r.votes ??= {})[id] = v;
+        const votes = Object.values(r.votes);
+        if (votes.length === r.order.length) {
+          const score = x => votes.filter(y=>y===x).length;
+          const top = r.order.filter(x => score(x) === Math.max(...r.order.map(score)));
+          if (top.length > 1) finish('liar','최다 득표 동률');
+          else if (top[0] !== r.liar) finish('liar','시민 지목');
+          else r.phase='guess';
+        }
+      } else if (t==='guess' && r.phase==='guess' && id===r.liar && v) {
+        r.guess=v; const ok = norm(v)===norm(r.word);
+        finish(ok?'liar':'citizens', ok?'제시어 맞히기 성공':'제시어 맞히기 실패');
+      } else return;
+    }
   }
-  return{...r,poll};
- }
- if(a.type==="tie"){
-  if(r.phase!=="poll"||r.host!==id)return undefined;
-  const ids=activeIds(r,now);
-  if(a.value==="more")return{...r,phase:"hint",lap:r.lap+1,order:shuffle(ids,rand),turn:0,said:{},poll:{},log:r.log.concat({t:"sys",text:"방장 결정: "+(r.lap+1)+"바퀴 진술 시작"})};
-  if(a.value==="vote")return{...r,phase:"voting",votes:{},log:r.log.concat({t:"sys",text:"방장 결정: 최종 지목 투표 시작"})};
-  return undefined;
- }
- if(a.type==="vote"){
-  if(r.phase!=="voting"||a.phase!=="voting"||a.seq!==r.seq||r.votes[id])return undefined;
-  const target=a.value;
-  if(!r.p[target]||target===id)return undefined;
-  const votes={...r.votes,[id]:target};
-  const ids=activeIds(r,now);
-  if(Object.keys(votes).length<ids.length)return{...r,votes};
-  const cnt={};for(const v of Object.values(votes))cnt[v]=(cnt[v]||0)+1;
-  const top=Object.entries(cnt).sort((x,y)=>y[1]-x[1]);
-  const tie=!top.length||(top.length>1&&top[0][1]===top[1][1]);
-  if(tie)return scoreEnd({...r,votes,log:r.log.concat({t:"sys",text:"최다 득표 동률입니다."})},"liar");
-  const accused=top[0][0];
-  if(accused!==r.liar)return scoreEnd({...r,votes,accused,log:r.log.concat({t:"sys",text:r.p[accused].name+" 지목 · 오지목입니다."})},"liar");
-  return{...r,phase:"guess",votes,accused,log:r.log.concat({t:"sys",text:r.p[accused].name+" 지목 · 라이어 최종 추측 차례"})};
- }
- if(a.type==="guess"){
-  if(r.phase!=="guess"||r.liar!==id||a.seq!==r.seq)return undefined;
-  const g=String(a.value||"").trim().slice(0,30);
-  if(!g)return undefined;
-  const hit=norm(g)===norm(r.word);
-  return scoreEnd(r,hit?"liar":"citizens",g);
- }
- return undefined;
+  r.rev++; return r;
 }
-function view(r,id){
- if(!r||!r.p[id])return null;
- const isLiar=r.liar===id;
- return{code:r.code,seq:r.seq,phase:r.phase,host:r.host,cat:r.cat,manual:r.manual,setter:r.setter,liarId:r.phase==="ended"?r.liar:null,isLiar,word:r.phase==="ended"?r.word:(isLiar?undefined:r.word),lap:r.lap,order:r.order,turn:r.turn,said:r.said,poll:r.poll,votes:r.votes,accused:r.accused,winner:r.winner,guess:r.guess,delta:r.delta,log:r.log,p:r.p,qCount:(r.q||[]).length};
-}
-const $=id=>document.getElementById(id);
-const qs=new URLSearchParams(location.search);
-const DEMO=qs.has("demo");
-const tabId="u"+crypto.randomUUID().replace(/-/g,"");
-let roomCode=(qs.get("room")||"NOIR").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,16)||"NOIR";
-let joined=false,hidden=false,db=null,unsub=null,hb=null,latest=null,lastLogSig="",lastPSig="",bannerTimer=null;
-const localKey=c=>"noir_local_"+c;
-function banner(msg,ms=2400){$("banner").textContent=msg;$("banner").style.display="block";clearTimeout(bannerTimer);bannerTimer=setTimeout(()=>$("banner").style.display="none",ms)}
-function fillCats(){$("catSelect").innerHTML=Object.keys(bank).map(k=>`<option value="${esc(k)}">${esc(k)} (${bank[k].length})</option>`).join("")}
-fillCats();
-$("roomInput").value=roomCode;$("roomBadge").textContent="방: "+roomCode;
-function readLocal(){try{return JSON.parse(localStorage.getItem(localKey(roomCode))||"null")}catch{return null}}
-function writeLocal(v){try{if(v)localStorage.setItem(localKey(roomCode),JSON.stringify(v));else localStorage.removeItem(localKey(roomCode))}catch{}}
-async function initDb(){
- if(SERVER||DEMO){$("connBadge").textContent=SERVER?"서버 모드":"연습 모드";$("connBadge").classList.add("ok");return}
- try{
-  const appMod=await import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js");
-  const dbMod=await import("https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js");
-  const app=appMod.initializeApp(config);
-  db={mod:dbMod,ref:dbMod.ref(dbMod.getDatabase(app),"liarRooms/noirV2/"+roomCode)};
-  $("connBadge").textContent="DB 연결";$("connBadge").classList.add("ok");
- }catch{db=null;$("connBadge").textContent="로컬 모드"}
-}
-await initDb();
-function subscribe(){
- if(unsub){unsub();unsub=null}
- if(SERVER){
-  const poll=async()=>{if(!joined)return;try{const res=await fetch("/play",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:tabId,code:roomCode,a:{type:"read"}})});if(res.ok){const d=await res.json();if(d){latest=d;render()}else leaveUi()}}catch{}};
-  poll();const t=setInterval(poll,1500);unsub=()=>clearInterval(t);return;
- }
- if(db){
-  unsub=db.mod.onValue(db.ref,snap=>{
-   const raw=snap.val();
-   if(!raw||!raw.p?.[tabId]){if(joined)leaveUi();return}
-   latest=view(raw,tabId);render();
-  });return;
- }
- const sync=()=>{const raw=readLocal();if(!raw||!raw.p?.[tabId]){if(joined)leaveUi();return}latest=view(raw,tabId);render()};
- sync();const onSt=e=>{if(e.key===localKey(roomCode))sync()};
- window.addEventListener("storage",onSt);const t=setInterval(sync,1000);
- unsub=()=>{window.removeEventListener("storage",onSt);clearInterval(t)};
-}
-async function act(a){
- if(SERVER){
-  const res=await fetch("/play",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:tabId,code:roomCode,a})});
-  if(!res.ok){banner("요청 실패");return}
-  const d=await res.json();
-  if(d?.error){banner(d.error);return}
-  if(d){latest=d;render()}else if(a.type==="leave")leaveUi();
-  return;
- }
- if(db){
-  let rejected=false;
-  await db.mod.runTransaction(db.ref,cur=>{
-   const next=transition(cur,tabId,a,Date.now());
-   if(next===undefined){rejected=true;return cur}
-   return next;
-  });
-  if(rejected)banner("이미 처리되었거나 허용되지 않은 요청입니다.");
-  return;
- }
- const cur=readLocal();const next=transition(cur,tabId,a,Date.now());
- if(next===undefined){banner("이미 처리되었거나 허용되지 않은 요청입니다.");return}
- writeLocal(next);
- if(next&&next.p?.[tabId]){latest=view(next,tabId);render()}else leaveUi();
-}
-function leaveUi(){
- joined=false;latest=null;lastLogSig="";lastPSig="";clearInterval(hb);if(unsub){unsub();unsub=null}
- $("leaveBtn").classList.add("hidden");$("game").classList.add("hidden");$("lobby").classList.remove("hidden");$("pollModal").classList.add("hidden");
-}
-$("joinBtn").onclick=async()=>{
- const name=$("nameInput").value.trim();
- roomCode=($("roomInput").value||"NOIR").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,16)||"NOIR";
- if(!name)return banner("이름을 입력하세요.");
- $("roomBadge").textContent="방: "+roomCode;
- await initDb();
- joined=true;lastLogSig="";lastPSig="";
- $("lobby").classList.add("hidden");$("game").classList.remove("hidden");$("leaveBtn").classList.remove("hidden");
- subscribe();
- await act({type:"join",code:roomCode,name});
- clearInterval(hb);hb=setInterval(()=>{if(joined)act({type:"ping"})},20000);
+
+const config = {
+  apiKey: "AIzaSyAM9CEIzRh8IUPoYHULF1GvOtltxf6IvYc",
+  authDomain: "project1-9a13d.firebaseapp.com",
+  databaseURL: "https://project1-9a13d-default-rtdb.firebaseio.com",
+  projectId: "project1-9a13d",
+  storageBucket: "project1-9a13d.firebasestorage.app",
+  messagingSenderId: "282976300248",
+  appId: "1:282976300248:web:dcfed11f349e7c9d777bad",
+  measurementId: "G-N021KCM2EF"
 };
-$("leaveBtn").onclick=async()=>{await act({type:"leave"});leaveUi();banner("방에서 나왔습니다.")};
-$("copyBtn").onclick=()=>{const u=`${location.origin}${location.pathname}?room=${roomCode}${DEMO?"&demo":""}`;navigator.clipboard?.writeText(u).catch(()=>{});prompt("초대 링크",u)};
-$("hideBtn").onclick=()=>{hidden=!hidden;render()};
-$("startBtn").onclick=()=>act({type:"start",cat:$("catSelect").value,manual:$("manualCheck").checked,word:$("customWordInput").value});
-$("moreLapBtn").onclick=()=>act({type:"tie",value:"more"});
-$("goVoteBtn").onclick=()=>act({type:"tie",value:"vote"});
-$("tieMore").onclick=()=>act({type:"tie",value:"more"});
-$("tieVote").onclick=()=>act({type:"tie",value:"vote"});
-$("resetRoomBtn").onclick=()=>act({type:"reset"});
-$("pruneBtn").onclick=()=>act({type:"prune"});
-$("pollMore").onclick=()=>act({type:"poll",value:"more",phase:latest.phase,lap:latest.lap,seq:latest.seq});
-$("pollVote").onclick=()=>act({type:"poll",value:"vote",phase:latest.phase,lap:latest.lap,seq:latest.seq});
-$("setterForm").onsubmit=e=>{e.preventDefault();act({type:"word",value:$("setterInput").value});$("setterInput").value=""};
-$("guessForm").onsubmit=e=>{e.preventDefault();act({type:"guess",value:$("guessInput").value,seq:latest.seq});$("guessInput").value=""};
-$("sayForm").onsubmit=e=>{e.preventDefault();act({type:"say",value:$("sayInput").value,phase:latest.phase,lap:latest.lap,seq:latest.seq});$("sayInput").value=""};
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s??'').replace(/[&<>"']/g, c => '&#'+c.charCodeAt(0)+';');
+const params = new URLSearchParams(location.search);
+const local = params.has('demo') || location.protocol==='file:';
+const id = 'u' + Math.random().toString(36).slice(2,14);
+let code, key, r, fb, db, stop, timer, busy=false, joined=false, hiding=false, cat='음식', manual=false, notice, turnAlertKey='', roomGen=0;
+
+$('code').value = (params.get('room')||'LIAR').replace(/[^a-z0-9]/gi,'').slice(0,16).toUpperCase() || 'LIAR';
+function toast(msg){ clearTimeout(notice); $('toast').textContent=msg; $('toast').hidden=false; notice=setTimeout(()=>$('toast').hidden=true, 3000); }
+function status(msg, ok=true){ $('conn').textContent=msg; $('conn').className=ok?'dot':''; }
+
+if (local) { status('기기 내 연습'); }
+else {
+  $('join').disabled = true;
+  try {
+    const base = 'https://www.gstatic.com/firebasejs/11.6.1/firebase-';
+    const app = await import(base+'app.js');
+    fb = await import(base+'database.js');
+    db = fb.getDatabase(app.initializeApp(config));
+    fb.onValue(fb.ref(db,'.info/connected'), s => { status(s.val()?'온라인':'연결 중', !!s.val()); $('join').disabled = !s.val(); });
+  } catch { status('연결 실패', false); }
+}
+
+function accept(next, gen=roomGen){
+  if (!joined || gen !== roomGen) return;
+  if (!next?.p?.[id]) { exit(); toast('참여가 종료되었습니다.'); return; }
+  if (r && r.rev >= next.rev) return;
+  r = next; render();
+}
+function exit(){
+  roomGen++;
+  joined=false; clearInterval(timer); timer=null; stop?.(); stop=null; r=null; hiding=false; turnAlertKey='';
+  if ($('turnModal').open) $('turnModal').close();
+  $('game').hidden=true; $('lobby').hidden=false; $('log').replaceChildren();
+}
+async function send(type, value, extra={}){
+  if ((busy && type!=='beat') || (!joined && type!=='join')) return;
+  const gen = type==='join' ? ++roomGen : roomGen;
+  const a = { type, value, seq:r?.seq, phase:r?.phase, lap:r?.lap, ...extra };
+  if (type!=='beat') busy=true;
+  try {
+    let next;
+    if (local) {
+      next = transition(JSON.parse(localStorage.getItem(key)||'null'), id, a);
+      if (next===undefined) throw Error('이미 처리되었거나 닉네임 중복입니다.');
+      localStorage.setItem(key, JSON.stringify(next));
+    } else {
+      const ref = fb.ref(db, key);
+      const res = await fb.runTransaction(ref, raw => transition(raw, id, a), { applyLocally:false });
+      if (!res.committed) throw Error('이미 처리되었거나 닉네임 중복입니다.');
+      next = res.snapshot.val();
+    }
+    if (gen !== roomGen) return;
+    if (type==='leave') { exit(); return; }
+    if (type==='join') {
+      clearInterval(timer); stop?.(); stop=null; r=null; hiding=false; turnAlertKey='';
+      joined=true; $('lobby').hidden=true; $('game').hidden=false;
+      if (db) { stop = fb.onValue(fb.ref(db,key), s => accept(s.val(), gen)); }
+      timer = setInterval(() => { if (joined && gen === roomGen) send('beat'); }, 14000);
+      if (!$('help').open) $('help').showModal();
+    }
+    accept(next, gen);
+    if (type==='say') $('text').value='';
+  } catch(e) { if (type==='join') exit(); toast(e.message||'연결 오류'); } finally { if (type!=='beat') busy=false; }
+}
+
+$('entry').onsubmit = e => {
+  e.preventDefault();
+  code = $('code').value.replace(/[^a-z0-9]/gi,'').toUpperCase().slice(0,16) || 'LIAR';
+  $('code').value = code;
+  key = 'liarRooms/liarV3/' + code;
+  send('join', $('name').value);
+};
+$('say').onsubmit = e => { e.preventDefault(); send('say', $('text').value); };
+const btn = (t,label,v='',cls='mini') => `<button type="button" class="${cls}" data-act="${t}" data-v="${esc(v)}">${label}</button>`;
+const name = x => esc(r.p[x]?.name || '퇴장');
+
 function render(){
- const r=latest;if(!r)return;
- const plist=Object.values(r.p||{}).sort((a,b)=>(b.score||0)-(a.score||0));
- const isHost=r.host===tabId,enough=plist.length>=MIN_P;
- const phaseLabel={waiting:"대기",setting:"제시어 입력",hint:"진술 중",poll:"바퀴 선택",voting:"지목 투표",guess:"최종 추측",ended:"종료"}[r.phase]||r.phase;
- $("phaseBadge").textContent=phaseLabel;$("catBadge").textContent="주제: "+r.cat;
- $("lapBadge").textContent=r.lap+"바퀴";$("pCount").textContent=plist.length;
- const curId=r.order?.[r.turn];
- $("turnBadge").textContent="차례: "+(r.phase==="hint"?(r.p[curId]?.name||"-"):phaseLabel);
- $("hostBar").classList.toggle("hidden",!isHost);
- $("startBtn").disabled=!enough;
- $("moreLapBtn").disabled=!(r.phase==="poll");
- $("goVoteBtn").disabled=!(r.phase==="poll");
- $("subInfo").textContent=`최소 3명 · ${r.qCount?`대기열 ${r.qCount}명 다음 판 참여 · `:""}바퀴별 과반수 투표 · 최종 지목 1인 1표`;
- $("secretCard").classList.toggle("liar",r.phase!=="waiting"&&r.isLiar);
- if(r.phase==="waiting"){$("roleBadge").className="badge";$("roleBadge").textContent="대기";$("wordText").textContent="STANDBY";$("roleGuide").textContent=enough?"방장이 새 게임을 시작할 수 있습니다.":"3명 이상 모여야 시작합니다."}
- else if(hidden){$("roleBadge").className="badge warn";$("roleBadge").textContent="가림";$("wordText").textContent="••••";$("roleGuide").textContent="오른쪽 위 가리기/보기로 확인하세요."}
- else if(r.isLiar){$("roleBadge").className="badge danger";$("roleBadge").textContent="라이어";$("wordText").textContent="???";$("roleGuide").textContent="정답을 모릅니다. 자연스럽게 진술하세요."}
- else{$("roleBadge").className="badge ok";$("roleBadge").textContent="시민";$("wordText").textContent=r.word||"입력 대기";$("roleGuide").textContent=r.setter===tabId?"이번 판 제시어 입력 담당입니다.":"라이어를 찾으세요."}
- $("setterBox").classList.toggle("hidden",!(r.phase==="setting"&&r.setter===tabId));
- $("guessBox").classList.toggle("hidden",!(r.phase==="guess"&&r.isLiar));
- const rb=$("resultBox");
- if(r.phase==="ended"){
-  rb.classList.remove("hidden");
-  const liarName=r.p[r.liarId]?.name||"?";
-  const lines=(r.log||[]).filter(m=>m.t==="say"&&m.id===r.liarId).map(m=>`<li>[${m.lap}바퀴] ${esc(m.text)}</li>`).join("");
-  const deltas=plist.map(x=>`${esc(x.name)} ${(r.delta?.[x.id]||0)>=0?"+":""}${r.delta?.[x.id]||0}`).join(" · ");
-  rb.innerHTML=`<div><strong>${r.winner==="liar"?"라이어 승리":"시민 승리"}</strong> · 라이어: <strong>${esc(liarName)}</strong> · 제시어: <strong>${esc(r.word)}</strong></div><div style="font-size:.8rem;opacity:.88;margin-top:4px">${deltas}</div>${r.guess?`<div style="font-size:.8rem;margin-top:4px">추측 원문: ${esc(r.guess)}</div>`:""}<div style="margin-top:6px"><strong>라이어 진술:</strong><ul style="margin:4px 0 0 18px;padding:0">${lines||"<li>없음</li>"}</ul></div>`;
- }else rb.classList.add("hidden");
- const myTurn=r.phase==="hint"&&curId===tabId&&!r.said?.[tabId];
- $("sayInput").disabled=!myTurn;$("sayBtn").disabled=!myTurn;
- $("turnHint").textContent=myTurn?"내 차례":(r.phase==="hint"?(r.p[curId]?.name||"")+" 차례":"");
- $("orderBar").innerHTML=(r.order||[]).map((uid,i)=>`<span class="badge ${r.phase==="hint"&&i===r.turn?"warn":(r.said?.[uid]?"ok":"")}">${i===r.turn&&r.phase==="hint"?"▶ ":""}${esc(r.p[uid]?.name||"?")}</span>`).join("");
- const votes=r.votes||{};
- $("voteStat").textContent=`투표 ${Object.keys(votes).length}/${plist.length}`;
- const pSig=JSON.stringify({phase:r.phase,host:r.host,curId,votes,poll:r.poll,p:plist.map(x=>[x.id,x.name,x.score,x.queued])});
- if(pSig!==lastPSig){
-  lastPSig=pSig;
-  $("playersBox").innerHTML=plist.map(x=>{
-   const cnt=Object.values(votes).filter(v=>v===x.id).length;
-   const myVote=votes[tabId]===x.id;
-   const canVote=r.phase==="voting"&&x.id!==tabId&&!votes[tabId];
-   return`<div class="p ${r.phase==="hint"&&curId===x.id?"turn":""}"><div class="between"><strong>${esc(x.name)} ${r.host===x.id?"👑":""} ${x.queued?"<span class='badge'>대기</span>":""}</strong><strong>${x.score||0}점</strong></div><div style="font-size:.77rem;color:var(--muted)">득표 ${cnt}${myVote?" · 내 투표":""}${r.poll?.[x.id]?` · ${r.poll[x.id]==="more"?"1회 더":"투표"}`:""}</div>${canVote?`<button class="pri" style="padding:5px 8px;font-size:.78rem" onclick="window.__noirVote('${x.id}')">지목</button>`:""}</div>`;
-  }).join("");
- }
- window.__noirVote=target=>act({type:"vote",value:target,phase:r.phase,seq:r.seq});
- const log=(r.log||[]).slice(-100);
- const logSig=log.map(m=>m.t+":"+m.text).join("|");
- if(logSig!==lastLogSig){
-  const box=$("logBox"),near=box.scrollHeight-box.scrollTop-box.clientHeight<60;
-  box.innerHTML=log.map(m=>`<div class="msg ${m.t}">${m.t==="say"?`<strong>${esc(m.name)}</strong> (${m.lap}바퀴): ${esc(m.text)}`:esc(m.text)}</div>`).join("");
-  lastLogSig=logSig;if(near)box.scrollTop=box.scrollHeight;
- }
- const modal=$("pollModal");
- if(r.phase==="poll"){
-  modal.classList.remove("hidden");$("pollTitle").textContent=r.lap+"바퀴 진술 완료";
-  const more=plist.filter(x=>r.poll?.[x.id]==="more").length,vote=plist.filter(x=>r.poll?.[x.id]==="vote").length;
-  $("pollCounts").textContent=`추가 진술 ${more} · 투표 ${vote}`;
-  const mine=r.poll?.[tabId];
-  $("pollMore").className=mine==="more"?"mint":"sec";$("pollVote").className=mine==="vote"?"gold":"sec";
-  $("pollMore").disabled=Boolean(mine);$("pollVote").disabled=Boolean(mine);
-  $("pollTie").classList.toggle("hidden",!(isHost&&more+vote===plist.length&&more===vote));
- }else modal.classList.add("hidden");
+  const { phase:f, order:o=[], host, seq, lap, cat:c, p, log=[], poll={}, votes={} } = r;
+  const mine = host===id, member = o.includes(id), turn = f==='hint' && o[r.i]===id, n = Object.keys(p).length;
+  $('num').textContent = 'ROOM / ' + code;
+  $('title').textContent = ({ waiting:'대기실', choose:'제시어 설정', hint:'진술', poll:'진행 선택', vote:'최종 투표', guess:'역전 기회', ended:'게임 결과' })[f] + (seq ? ' · '+seq+'라운드' : '');
+
+  let html = '';
+  if (f==='waiting') html = `<div class="tag">WAITING ROOM</div><h2>${n<3 ? (3-n)+'명 더 모이면 시작해요' : mine ? '수사를 시작할까요?' : '모두 모였어요'}</h2>`;
+  if (f==='ended') html = `<div class="tag">CASE CLOSED / ${esc(c)}</div><h2>${r.winner==='liar'?'라이어 승리':'시민 승리'}</h2><p>${esc(r.reason)} · 라이어: <b>${esc(r.liarName)}</b> · 제시어: <b>${esc(r.word)}</b></p>`;
+  if (f==='ended' && member) html += `<p><span class="gain">내 점수 +${r.delta[id]}점 / 누적 ${p[id].score}점</span></p>`;
+  if (!playing(r) && mine) {
+    html += `<div class="rule"></div><label>카테고리</label><select id="category">${Object.keys(bank).map(k=>`<option ${k===cat?'selected':''}>${k}</option>`).join('')}</select><label>출제 방식</label><select id="mode"><option>자동 추첨</option><option ${manual?'selected':''}>시민 직접 입력</option></select>${btn('start','게임 시작 →','','primary wide')}`;
+  }
+  if (playing(r)) {
+    const isLiar = r.liar===id, canSet = f==='choose' && r.setter===id;
+    const wordText = isLiar ? '<span class="red">???</span>' : esc(r.word || '입력 대기');
+    html = `<div class="tag">ROUND ${seq} / ${esc(c)}</div>` + (hiding ? '<h2>••••</h2>' : `<h2>${wordText}</h2>`) + btn('hide', hiding?'보기':'가리기');
+    if (f==='hint') html += `<p><b>${turn?'내 차례입니다':name(o[r.i])+' 님 차례입니다'}</b></p><div class="track"><span style="width:${100*(r.i+1)/o.length}%"></span></div>`;
+    if (f==='poll') {
+      const more = Object.values(poll).filter(x=>x==='more').length;
+      html += `<p>${lap}바퀴 완료 · 추가 ${more} / 투표 ${Object.keys(poll).length-more}</p>` + (r.tie ? (mine ? btn('tie','한 바퀴 더','more')+btn('tie','바로 투표','vote','primary mini') : '방장 결정 대기') : (member && !poll[id] ? btn('poll','한 바퀴 더','more')+btn('poll','바로 투표','vote','primary mini') : '대기 중'));
+    }
+    if (canSet || (f==='guess' && isLiar)) html += `<form id="answer" class="row" style="margin-top:12px"><input id="word" required placeholder="제시어 입력"><button class="primary">확정</button></form>`;
+  }
+  $('action').innerHTML = html;
+  if ($('category')) { $('category').onchange = e => cat = e.target.value; $('mode').onchange = e => manual = !!e.target.selectedIndex; $('action').querySelector('[data-act=start]').disabled = n < 3; }
+  if ($('answer')) $('answer').onsubmit = e => { e.preventDefault(); send(f==='choose'?'word':'guess', $('word').value); };
+
+  const list = Object.keys(p).sort((a,b) => p[b].score - p[a].score);
+  $('board').innerHTML = `<div class="row"><h3>참가자</h3><em>${n}명</em></div>` + list.map((x,j) => {
+    const can = f==='vote' && member && o.includes(x) && x!==id && !votes[id];
+    return `<div class="person"><span class="avatar ${f==='hint'&&o[r.i]===x?'live':''}">${j+1}</span><div class="stretch">${name(x)} ${x===host?'<small>방장</small>':''}</div><strong>${p[x].score}점</strong>${can?btn('vote','지목',x):''}</div>`;
+  }).join('');
+
+  $('controls').hidden = !mine;
+  $('controls').innerHTML = `<div class="flex">${f!=='waiting'?btn('reset','대기실로'):''}${btn('prune','미접속 정리')}</div>`;
+  $('history').hidden = f==='waiting' || f==='choose';
+  $('count').textContent = log.length + '개';
+  $('say').hidden = f!=='hint' || !member;
+  $('text').disabled = !turn;
+  $('log').innerHTML = log.map(m => `<div class="msg ${m.id===id?'mine':''}"><small>${m.lap}바퀴 · ${esc(m.name)}</small><div>${esc(m.text)}</div></div>`).join('');
+  $('log').scrollTop = $('log').scrollHeight;
+
+  const alertKey = turn ? `${seq}-${lap}-${r.i}` : '';
+  if (turn && alertKey !== turnAlertKey) {
+    turnAlertKey = alertKey;
+    $('turnHintInfo').textContent = r.liar === id ? '주제에 맞춰 자연스럽게 단서를 말해 보세요.' : '제시어를 직접 말하지 말고 단서를 입력해 주세요.';
+    if (!$('turnModal').open && !$('help').open) $('turnModal').showModal();
+  } else if (!turn && $('turnModal').open) {
+    $('turnModal').close();
+  }
 }
+
+document.onclick = async e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const { act:t, v } = b.dataset;
+  if (t==='new') $('code').value = Math.random().toString(36).slice(2,8).toUpperCase();
+  else if (t==='help') $('help').showModal();
+  else if (t==='close') {
+    $('help').close();
+    if (joined && r?.phase==='hint' && r.order?.[r.i]===id && !$('turnModal').open) $('turnModal').showModal();
+  }
+  else if (t==='turnOk') { $('turnModal').close(); $('text').focus(); }
+  else if (t==='hide') { hiding=!hiding; render(); }
+  else if (t==='copy') { const u = new URL(location.href); u.searchParams.set('room',code); try { await navigator.clipboard.writeText(u.href); toast('복사 완료'); } catch { prompt('초대 링크', u.href); } }
+  else if (t==='start') send(t, cat, { manual });
+  else if (t==='leave' || t==='reset') { if (confirm(t==='leave'?'나가면 내 점수가 초기화됩니다. 나갈까요?':'대기실로 갈까요?')) send(t); }
+  else send(t, v);
+};
 </script>
 </body>
 </html>
