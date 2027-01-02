@@ -56,20 +56,46 @@ footer{text-align:center;margin:24px auto;color:#948d82;font-size:13px}
 .stretch{flex:1;min-width:0}
 .red{color:#ff4d4d;text-shadow:0 0 18px #ff3b3b66}
 .live{box-shadow:0 0 0 4px #f7c87812;border-color:#ffd384}
+
+/* 진술 내 차례 초록 네온사인 효과 */
+.neon-turn{
+  border-color:#34f5a8!important;
+  box-shadow:0 0 0 2px #34f5a855,0 0 20px #10e89566,inset 0 0 18px #10e89524!important;
+  animation:neonPulse 1.6s ease-in-out infinite alternate;
+}
+.avatar.my-turn{
+  border-color:#5effbe!important;
+  color:#c9ffe8!important;
+  background:#0c3326!important;
+  box-shadow:0 0 14px #2cf5a2aa,0 0 26px #12d88855!important;
+}
+.neon-pill{
+  display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;
+  font-size:12px;font-weight:800;color:#b8ffdf;background:#092a1e;
+  border:1px solid #34f5a8;box-shadow:0 0 12px #2cf5a277;
+}
+@keyframes neonPulse{
+  from{box-shadow:0 0 0 2px #34f5a844,0 0 14px #10e89544,inset 0 0 12px #10e89518}
+  to{box-shadow:0 0 0 3px #6bffc388,0 0 28px #10e89588,inset 0 0 22px #10e89533}
+}
+
 .msg{padding:12px 2px}
 .msg+.msg{border-top:1px solid #ffffff09}
 .msg.mine div{color:#f8dca8}
 .rule{height:1px;background:#ffffff14;margin:17px 0}
-#log{height:clamp(200px,32dvh,480px);overflow-y:auto;padding-right:8px}
-#say{margin-top:12px}
-#say button{flex:none}
+#log{height:clamp(180px,26dvh,360px);overflow-y:auto;padding-right:8px}
+#chatLog{height:clamp(150px,22dvh,260px);overflow-y:auto;padding-right:8px}
+#say,#chatForm{margin-top:12px}
+#say button,#chatForm button{flex:none}
 .gain{display:inline-block;color:#ffdb94;border-radius:8px;padding:3px 9px;background:#f5bf6414}
 .track{height:3px;background:#ffffff12;border-radius:10px;margin:14px 0 0;overflow:hidden}
 .track span{display:block;height:100%;background:linear-gradient(90deg,#c28942,#ffe3a2)}
 dialog{width:min(92vw,460px);color:inherit}
 dialog::backdrop{background:#000b;backdrop-filter:blur(7px)}
-#turnModal{border-color:#ffe3a9;background:radial-gradient(circle at 50% 0,#6e4c1e88,transparent 70%),linear-gradient(155deg,#252019,#121214);text-align:center;box-shadow:0 24px 80px #000c,0 0 0 1px #ffd58844}
-#turnModal h2{font-size:clamp(30px,6vw,44px);color:#ffe4a8;margin:10px 0 8px;animation:pop .32s ease-out}
+#turnModal{border-color:#5effbe;background:radial-gradient(circle at 50% 0,#105c3d88,transparent 70%),linear-gradient(155deg,#12241d,#121214);text-align:center;box-shadow:0 24px 80px #000c,0 0 28px #2cf5a255}
+#turnModal h2{font-size:clamp(30px,6vw,44px);color:#9effd6;text-shadow:0 0 18px #2cf5a288;margin:10px 0 8px;animation:pop .32s ease-out}
+#pollModal,#reminderModal{border-color:#ffe3a9;background:radial-gradient(circle at 50% 0,#6e4c1e88,transparent 70%),linear-gradient(155deg,#252019,#121214);text-align:center;box-shadow:0 24px 80px #000c,0 0 0 1px #ffd58844}
+#pollModal h2,#reminderModal h2{font-size:clamp(26px,5vw,38px);color:#ffe4a8;margin:10px 0 8px;animation:pop .32s ease-out}
 @keyframes pop{from{transform:scale(.82);opacity:0}to{transform:scale(1);opacity:1}}
 #toast{position:fixed;bottom:7vh;left:50%;translate:-50% 0;background:#f9e3bd;color:#231707;border-radius:14px;padding:12px 20px;z-index:5}
 @media(max-width:780px){main{padding:0 14px 24px}#lobby,.grid{grid-template-columns:100%}.poster{height:200px}.entry{padding:16px 22px 22px;border:none}}
@@ -130,6 +156,14 @@ dialog::backdrop{background:#000b;backdrop-filter:blur(7px)}
           </form>
           <div id="queue" class="muted" style="margin-top:10px"></div>
         </section>
+        <section id="chatCard" class="card">
+          <div class="row"><h3>자유 채팅</h3><small id="chatCount">0개</small></div>
+          <div id="chatLog" role="log"></div>
+          <form id="chatForm" class="row">
+            <input id="chatInput" required maxlength="180" autocomplete="off" placeholder="가벼운 수다·잡담을 남겨보세요">
+            <button class="mini primary">보내기</button>
+          </form>
+        </section>
       </div>
       <aside>
         <section class="card" id="board"></section>
@@ -145,17 +179,32 @@ dialog::backdrop{background:#000b;backdrop-filter:blur(7px)}
   <h2>게임 방법</h2>
   <p>같은 <b>방 코드</b>로 3명 이상 모이면 방장이 게임을 시작할 수 있습니다. 코드가 다르면 완전히 다른 방으로 입장합니다.</p>
   <p><b>1. 제시어 확인</b><br>시민은 <b>제시어만</b> 보이고, 라이어는 빨간색 <b>???</b>로 표시됩니다.</p>
-  <p><b>2. 내 차례 팝업</b><br>내 차례가 되면 큰 팝업이 뜨며, 단서를 입력해 전송합니다.</p>
-  <p><b>3. 투표와 역전</b><br>다수결로 추가 진술 또는 투표를 고릅니다. 라이어가 지목되어도 제시어를 맞히면 역전합니다.</p>
+  <p><b>2. 내 차례 팝업 &amp; 네온 알림</b><br>내 차례가 되면 초록 네온 빛과 함께 팝업이 뜨고, 30초 무응답 시 독촉 알람이 울립니다.</p>
+  <p><b>3. 투표와 역전</b><br>1바퀴가 끝나면 팝업에서 추가 진술 또는 투표를 고릅니다. 라이어가 지목되어도 제시어를 맞히면 역전합니다.</p>
   <p><b>라이어 승리 +20점 · 시민 승리 각 +10점</b><br>방을 나가면 본인 점수가 초기화됩니다.</p>
   <button class="primary wide" data-act="close">확인하고 게임 시작</button>
 </dialog>
 
 <dialog id="turnModal">
-  <div class="tag">YOUR TURN</div>
+  <div class="tag" style="color:#7cffc7">YOUR TURN · NEON</div>
   <h2>내 차례입니다!</h2>
-  <p id="turnHintInfo">제시어를 떠올려 단서를 입력해 주세요.</p>
+  <p id="turnHintInfo" style="color:#d6ffec">제시어를 떠올려 단서를 입력해 주세요.</p>
   <button class="primary wide" data-act="turnOk">진술하러 가기</button>
+</dialog>
+
+<dialog id="pollModal">
+  <div class="tag">ROUND COMPLETE</div>
+  <h2>다음은 어떻게 할까요?</h2>
+  <p id="pollModalInfo">1회 턴이 끝났습니다. 한 바퀴 더 돌지, 바로 투표할지 선택해 주세요.</p>
+  <div id="pollModalActions" class="flex" style="justify-content:center;margin-top:16px"></div>
+  <button class="mini bare wide" style="margin-top:10px" data-act="pollClose">창 닫기</button>
+</dialog>
+
+<dialog id="reminderModal">
+  <div class="tag" style="color:#ff9b9b">30s ALERT</div>
+  <h2>진술해 주세요!</h2>
+  <p>내 차례가 시작된 지 <b>30초</b>가 지났습니다. 단서를 입력해 차례를 진행해 주세요.</p>
+  <button class="primary wide" data-act="reminderOk">지금 진술하러 가기</button>
 </dialog>
 
 <div id="toast" role="status" hidden></div>
@@ -177,7 +226,7 @@ const playing = r => !['waiting','ended'].includes(r.phase);
 function transition(raw, id, a, now=Date.now()) {
   const r = structuredClone(raw || { phase:'waiting', seq:0, rev:0, cat:'음식' });
   const p = r.p ??= {}, ids = () => Object.keys(p).sort(), t = a.type, v = typeof a.value==='string' ? a.value.trim() : '';
-  const reset = () => { for (const k of Object.keys(r)) if (!['seq','host','p','cat','rev'].includes(k)) delete r[k]; r.phase='waiting'; };
+  const reset = () => { for (const k of Object.keys(r)) if (!['seq','host','p','cat','rev','chat'].includes(k)) delete r[k]; r.phase='waiting'; };
   function clean() {
     if (!p[r.host]) r.host = ids()[0] || null;
     if (playing(r) && r.order.some(x => !p[x])) { reset(); r.note = '참가자가 나가 이번 판을 중단했습니다. 누적 점수는 유지됩니다.'; }
@@ -189,6 +238,11 @@ function transition(raw, id, a, now=Date.now()) {
     if (!v || v.length>16 || ids().some(x => x!==id && p[x].name===v)) return;
     p[id] = { name:v, score:p[id]?.score||0, seen:now };
     r.host ||= id;
+  } else if (t==='chat') {
+    if (!p[id] || !v) return;
+    const chat = Array.isArray(r.chat) ? r.chat : [];
+    chat.push({ id, name:p[id].name, text:v.slice(0,180), at:now });
+    r.chat = chat.slice(-80);
   } else {
     if (!p[id]) return;
     if (t==='beat') { p[id].seen = now; if (!p[r.host] || now - p[r.host].seen > 90000) { r.host = id; r.rev++; } return r; }
@@ -257,7 +311,7 @@ const esc = s => String(s??'').replace(/[&<>"']/g, c => '&#'+c.charCodeAt(0)+';'
 const params = new URLSearchParams(location.search);
 const local = params.has('demo') || location.protocol==='file:';
 const id = 'u' + Math.random().toString(36).slice(2,14);
-let code, key, r, fb, db, stop, timer, busy=false, joined=false, hiding=false, cat='음식', manual=false, notice, turnAlertKey='', roomGen=0;
+let code, key, r, fb, db, stop, timer, busy=false, joined=false, hiding=false, cat='음식', manual=false, notice, turnAlertKey='', pollAlertKey='', reminderKey='', turnStartedAt=0, roomGen=0;
 
 $('code').value = (params.get('room')||'LIAR').replace(/[^a-z0-9]/gi,'').slice(0,16).toUpperCase() || 'LIAR';
 function toast(msg){ clearTimeout(notice); $('toast').textContent=msg; $('toast').hidden=false; notice=setTimeout(()=>$('toast').hidden=true, 3000); }
@@ -275,6 +329,9 @@ else {
   } catch { status('연결 실패', false); }
 }
 
+function closeAllDialogs(){
+  for (const d of [$('turnModal'), $('pollModal'), $('reminderModal')]) if (d.open) d.close();
+}
 function accept(next, gen=roomGen){
   if (!joined || gen !== roomGen) return;
   if (!next?.p?.[id]) { exit(); toast('참여가 종료되었습니다.'); return; }
@@ -283,15 +340,15 @@ function accept(next, gen=roomGen){
 }
 function exit(){
   roomGen++;
-  joined=false; clearInterval(timer); timer=null; stop?.(); stop=null; r=null; hiding=false; turnAlertKey='';
-  if ($('turnModal').open) $('turnModal').close();
-  $('game').hidden=true; $('lobby').hidden=false; $('log').replaceChildren();
+  joined=false; clearInterval(timer); timer=null; stop?.(); stop=null; r=null; hiding=false; turnAlertKey=''; pollAlertKey=''; reminderKey=''; turnStartedAt=0;
+  closeAllDialogs();
+  $('game').hidden=true; $('lobby').hidden=false; $('log').replaceChildren(); $('chatLog').replaceChildren();
 }
 async function send(type, value, extra={}){
-  if ((busy && type!=='beat') || (!joined && type!=='join')) return;
+  if ((busy && type!=='beat' && type!=='chat') || (!joined && type!=='join')) return;
   const gen = type==='join' ? ++roomGen : roomGen;
   const a = { type, value, seq:r?.seq, phase:r?.phase, lap:r?.lap, ...extra };
-  if (type!=='beat') busy=true;
+  if (type!=='beat' && type!=='chat') busy=true;
   try {
     let next;
     if (local) {
@@ -307,7 +364,7 @@ async function send(type, value, extra={}){
     if (gen !== roomGen) return;
     if (type==='leave') { exit(); return; }
     if (type==='join') {
-      clearInterval(timer); stop?.(); stop=null; r=null; hiding=false; turnAlertKey='';
+      clearInterval(timer); stop?.(); stop=null; r=null; hiding=false; turnAlertKey=''; pollAlertKey=''; reminderKey=''; turnStartedAt=0;
       joined=true; $('lobby').hidden=true; $('game').hidden=false;
       if (db) { stop = fb.onValue(fb.ref(db,key), s => accept(s.val(), gen)); }
       timer = setInterval(() => { if (joined && gen === roomGen) send('beat'); }, 14000);
@@ -315,7 +372,8 @@ async function send(type, value, extra={}){
     }
     accept(next, gen);
     if (type==='say') $('text').value='';
-  } catch(e) { if (type==='join') exit(); toast(e.message||'연결 오류'); } finally { if (type!=='beat') busy=false; }
+    if (type==='chat') $('chatInput').value='';
+  } catch(e) { if (type==='join') exit(); toast(e.message||'연결 오류'); } finally { if (type!=='beat' && type!=='chat') busy=false; }
 }
 
 $('entry').onsubmit = e => {
@@ -326,11 +384,12 @@ $('entry').onsubmit = e => {
   send('join', $('name').value);
 };
 $('say').onsubmit = e => { e.preventDefault(); send('say', $('text').value); };
+$('chatForm').onsubmit = e => { e.preventDefault(); send('chat', $('chatInput').value); };
 const btn = (t,label,v='',cls='mini') => `<button type="button" class="${cls}" data-act="${t}" data-v="${esc(v)}">${label}</button>`;
 const name = x => esc(r.p[x]?.name || '퇴장');
 
 function render(){
-  const { phase:f, order:o=[], host, seq, lap, cat:c, p, log=[], poll={}, votes={} } = r;
+  const { phase:f, order:o=[], host, seq, lap, cat:c, p, log=[], chat=[], poll={}, votes={} } = r;
   const mine = host===id, member = o.includes(id), turn = f==='hint' && o[r.i]===id, n = Object.keys(p).length;
   $('num').textContent = 'ROOM / ' + code;
   $('title').textContent = ({ waiting:'대기실', choose:'제시어 설정', hint:'진술', poll:'진행 선택', vote:'최종 투표', guess:'역전 기회', ended:'게임 결과' })[f] + (seq ? ' · '+seq+'라운드' : '');
@@ -345,8 +404,8 @@ function render(){
   if (playing(r)) {
     const isLiar = r.liar===id, canSet = f==='choose' && r.setter===id;
     const wordText = isLiar ? '<span class="red">???</span>' : esc(r.word || '입력 대기');
-    html = `<div class="tag">ROUND ${seq} / ${esc(c)}</div>` + (hiding ? '<h2>••••</h2>' : `<h2>${wordText}</h2>`) + btn('hide', hiding?'보기':'가리기');
-    if (f==='hint') html += `<p><b>${turn?'내 차례입니다':name(o[r.i])+' 님 차례입니다'}</b></p><div class="track"><span style="width:${100*(r.i+1)/o.length}%"></span></div>`;
+    html = `<div class="row"><div class="tag">ROUND ${seq} / ${esc(c)}</div>${turn ? '<span class="neon-pill">● 내 진술 차례</span>' : ''}</div>` + (hiding ? '<h2>••••</h2>' : `<h2>${wordText}</h2>`) + btn('hide', hiding?'보기':'가리기');
+    if (f==='hint') html += `<p><b>${turn?'내 차례입니다 · 단서를 입력하세요':name(o[r.i])+' 님 차례입니다'}</b></p><div class="track"><span style="width:${100*(r.i+1)/o.length}%"></span></div>`;
     if (f==='poll') {
       const more = Object.values(poll).filter(x=>x==='more').length;
       html += `<p>${lap}바퀴 완료 · 추가 ${more} / 투표 ${Object.keys(poll).length-more}</p>` + (r.tie ? (mine ? btn('tie','한 바퀴 더','more')+btn('tie','바로 투표','vote','primary mini') : '방장 결정 대기') : (member && !poll[id] ? btn('poll','한 바퀴 더','more')+btn('poll','바로 투표','vote','primary mini') : '대기 중'));
@@ -354,13 +413,15 @@ function render(){
     if (canSet || (f==='guess' && isLiar)) html += `<form id="answer" class="row" style="margin-top:12px"><input id="word" required placeholder="제시어 입력"><button class="primary">확정</button></form>`;
   }
   $('action').innerHTML = html;
+  $('action').classList.toggle('neon-turn', turn);
   if ($('category')) { $('category').onchange = e => cat = e.target.value; $('mode').onchange = e => manual = !!e.target.selectedIndex; $('action').querySelector('[data-act=start]').disabled = n < 3; }
   if ($('answer')) $('answer').onsubmit = e => { e.preventDefault(); send(f==='choose'?'word':'guess', $('word').value); };
 
   const list = Object.keys(p).sort((a,b) => p[b].score - p[a].score);
   $('board').innerHTML = `<div class="row"><h3>참가자</h3><em>${n}명</em></div>` + list.map((x,j) => {
     const can = f==='vote' && member && o.includes(x) && x!==id && !votes[id];
-    return `<div class="person"><span class="avatar ${f==='hint'&&o[r.i]===x?'live':''}">${j+1}</span><div class="stretch">${name(x)} ${x===host?'<small>방장</small>':''}</div><strong>${p[x].score}점</strong>${can?btn('vote','지목',x):''}</div>`;
+    const isTurnUser = f==='hint' && o[r.i]===x;
+    return `<div class="person"><span class="avatar ${isTurnUser?'live':''} ${isTurnUser && x===id?'my-turn':''}">${j+1}</span><div class="stretch">${name(x)} ${x===host?'<small>방장</small>':''} ${isTurnUser?'<span class="neon-pill" style="padding:1px 7px;font-size:11px">진술중</span>':''}</div><strong>${p[x].score}점</strong>${can?btn('vote','지목',x):''}</div>`;
   }).join('');
 
   $('controls').hidden = !mine;
@@ -369,18 +430,60 @@ function render(){
   $('count').textContent = log.length + '개';
   $('say').hidden = f!=='hint' || !member;
   $('text').disabled = !turn;
+  $('say').classList.toggle('neon-turn', turn);
   $('log').innerHTML = log.map(m => `<div class="msg ${m.id===id?'mine':''}"><small>${m.lap}바퀴 · ${esc(m.name)}</small><div>${esc(m.text)}</div></div>`).join('');
   $('log').scrollTop = $('log').scrollHeight;
 
+  $('chatCount').textContent = chat.length + '개';
+  $('chatLog').innerHTML = chat.map(m => `<div class="msg ${m.id===id?'mine':''}"><small>${esc(m.name)}</small><div>${esc(m.text)}</div></div>`).join('');
+  $('chatLog').scrollTop = $('chatLog').scrollHeight;
+
   const alertKey = turn ? `${seq}-${lap}-${r.i}` : '';
-  if (turn && alertKey !== turnAlertKey) {
-    turnAlertKey = alertKey;
-    $('turnHintInfo').textContent = r.liar === id ? '주제에 맞춰 자연스럽게 단서를 말해 보세요.' : '제시어를 직접 말하지 말고 단서를 입력해 주세요.';
-    if (!$('turnModal').open && !$('help').open) $('turnModal').showModal();
-  } else if (!turn && $('turnModal').open) {
-    $('turnModal').close();
+  if (turn) {
+    if (alertKey !== turnAlertKey) {
+      turnAlertKey = alertKey;
+      reminderKey = '';
+      turnStartedAt = Date.now();
+      $('turnHintInfo').textContent = r.liar === id ? '주제에 맞춰 자연스럽게 단서를 말해 보세요.' : '제시어를 직접 말하지 말고 단서를 입력해 주세요.';
+      if (!$('turnModal').open && !$('help').open) $('turnModal').showModal();
+    }
+  } else {
+    turnAlertKey = '';
+    reminderKey = '';
+    turnStartedAt = 0;
+    if ($('turnModal').open) $('turnModal').close();
+    if ($('reminderModal').open) $('reminderModal').close();
+  }
+
+  const pKey = f==='poll' ? `${seq}-${lap}-${r.tie?'tie':'open'}-${poll[id]||''}` : '';
+  if (f==='poll' && pKey !== pollAlertKey) {
+    pollAlertKey = pKey;
+    const more = Object.values(poll).filter(x=>x==='more').length;
+    const voteCnt = Object.keys(poll).length - more;
+    $('pollModalInfo').textContent = `${lap}바퀴가 끝났습니다. (추가 ${more} / 투표 ${voteCnt})`;
+    if (r.tie) {
+      $('pollModalActions').innerHTML = mine
+        ? btn('tie','한 바퀴 더','more','mini') + btn('tie','바로 투표','vote','primary mini')
+        : '<small>동률입니다. 방장이 결정을 내리고 있습니다.</small>';
+    } else if (member && !poll[id]) {
+      $('pollModalActions').innerHTML = btn('poll','한 바퀴 더','more','mini') + btn('poll','바로 투표','vote','primary mini');
+    } else {
+      $('pollModalActions').innerHTML = '<small>다른 참가자들의 선택을 기다리는 중입니다.</small>';
+    }
+    if (!$('pollModal').open && !$('help').open && !$('turnModal').open) $('pollModal').showModal();
+  } else if (f!=='poll' && $('pollModal').open) {
+    $('pollModal').close();
   }
 }
+
+setInterval(() => {
+  if (!joined || !r || r.phase!=='hint' || r.order?.[r.i]!==id || !turnStartedAt) return;
+  const keyNow = `${r.seq}-${r.lap}-${r.i}`;
+  if (Date.now() - turnStartedAt >= 30000 && reminderKey !== keyNow) {
+    reminderKey = keyNow;
+    if (!$('reminderModal').open && !$('help').open) $('reminderModal').showModal();
+  }
+}, 1000);
 
 document.onclick = async e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
@@ -392,6 +495,8 @@ document.onclick = async e => {
     if (joined && r?.phase==='hint' && r.order?.[r.i]===id && !$('turnModal').open) $('turnModal').showModal();
   }
   else if (t==='turnOk') { $('turnModal').close(); $('text').focus(); }
+  else if (t==='reminderOk') { turnStartedAt = Date.now(); $('reminderModal').close(); $('text').focus(); }
+  else if (t==='pollClose') { $('pollModal').close(); }
   else if (t==='hide') { hiding=!hiding; render(); }
   else if (t==='copy') { const u = new URL(location.href); u.searchParams.set('room',code); try { await navigator.clipboard.writeText(u.href); toast('복사 완료'); } catch { prompt('초대 링크', u.href); } }
   else if (t==='start') send(t, cat, { manual });
