@@ -116,7 +116,8 @@
     }
     .secret-word { font-family: var(--serif); font-size: 1.65rem; font-weight: 900; margin: 10px 0; letter-spacing: 0.08em; color: #f8efd9; }
     .log-box {
-      height: 320px; overflow-y: auto; display: flex; flex-direction: column; gap: 7px;
+      height: 320px; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+      display: flex; flex-direction: column; gap: 7px;
       padding: 12px; border-radius: 6px; background: #100c09; border: 1px solid var(--line);
     }
     .msg { padding: 8px 12px; border-radius: 4px; font-size: 0.9rem; background: #1f1914; border: 1px solid rgba(201,155,78,0.18); }
@@ -380,10 +381,15 @@
     let dismissedGhostKey = "";
     let resetGen = 0;
     let resolvingLapKey = "";
+    let lastStmtSig = "";
+    let lastBoardSig = "";
+    let lastRevealSig = "";
+    let awardedRoundKey = "";
 
     function createEmptyMeta(hostId = null, category = "음식", word = "") {
       return {
         resetGen,
+        gameSeq: 0,
         hostId,
         phase: "waiting",
         category,
@@ -409,6 +415,14 @@
       bannerEl.style.display = "block";
       clearTimeout(showBanner._t);
       showBanner._t = setTimeout(() => { bannerEl.style.display = "none"; }, ms);
+    }
+
+    function escapeHtml(s) {
+      return String(s ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
     }
 
     function syncCategoryInputs(val) {
@@ -478,8 +492,8 @@
       if (db) update(ref(db, `liarRooms/${roomCode}/meta`), patch);
       else bus.postMessage({ state });
     }
-    function addStmt(type, text) {
-      const entry = { type, text, at: Date.now() };
+    function addStmt(type, text, extra = {}) {
+      const entry = { type, text, at: Date.now(), ...extra };
       if (db) push(ref(db, `liarRooms/${roomCode}/statements`), entry);
       else {
         state.statements["s_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5)] = entry;
@@ -487,6 +501,36 @@
         render();
       }
     }
+
+    async function addScoreToPlayer(uid, delta) {
+      if (!uid || !delta) return;
+      if (db) {
+        await runTransaction(ref(db, `liarRooms/${roomCode}/players/${uid}/score`), (s) => (Number(s) || 0) + delta).catch(() => {});
+      } else if (state.players[uid]) {
+        state.players[uid].score = (Number(state.players[uid].score) || 0) + delta;
+      }
+    }
+
+    async function awardRoundScore(winner) {
+      const seq = Number(state.meta.gameSeq || 0);
+      const roundKey = `${resetGen}:${seq}:${winner}`;
+      if (!winner || awardedRoundKey === roundKey) return;
+      awardedRoundKey = roundKey;
+
+      if (winner === "liar") {
+        await addScoreToPlayer(state.meta.liarId, 20);
+      } else if (winner === "citizens") {
+        const citizens = getActivePlayers().filter(([id]) => id !== state.meta.liarId);
+        for (const [id] of citizens) {
+          await addScoreToPlayer(id, 10);
+        }
+      }
+      if (!db) {
+        bus.postMessage({ state });
+        render();
+      }
+    }
+
     function bindFirebase() {
       if (!db) return;
       if (typeof unsubRoom === "function") unsubRoom();
@@ -522,6 +566,7 @@
       const remaining = Object.keys(state.players || {}).filter((id) => id !== myId);
       document.getElementById("stmtInput").disabled = true;
       if (db && joined) {
+        await set(ref(db, `liarRooms/${roomCode}/players/${myId}/score`), 0).catch(() => {});
         await remove(ref(db, `liarRooms/${roomCode}/players/${myId}`)).catch(() => {});
         if (remaining.length === 0) await remove(ref(db, `liarRooms/${roomCode}`)).catch(() => {});
       } else {
@@ -529,6 +574,10 @@
         bus.postMessage({ state });
       }
       state = { meta: createEmptyMeta(), players: {}, statements: {} };
+      lastStmtSig = "";
+      lastBoardSig = "";
+      lastRevealSig = "";
+      awardedRoundKey = "";
       joined = false;
       dismissedGhostKey = "";
       resolvingLapKey = "";
@@ -536,7 +585,7 @@
       document.getElementById("leaveBtn").classList.add("hidden");
       document.getElementById("gameView").classList.add("hidden");
       document.getElementById("lobbyView").classList.remove("hidden");
-      showBanner("방에서 나왔습니다.");
+      showBanner("방에서 나왔습니다. 점수가 초기화되었습니다.");
     }
 
     window.addEventListener("pagehide", () => {
@@ -544,7 +593,8 @@
     });
     document.getElementById("leaveBtn").onclick = leaveRoom;
     document.getElementById("copyLinkBtn").onclick = () => {
-      navigator.clipboard?.writeText(`${location.origin}${location.pathname}?room=${roomCode}`);
+      const v = Date.now().toString(36);
+      navigator.clipboard?.writeText(`${location.origin}${location.pathname}?room=${roomCode}&v=${v}`);
       showBanner("초대장이 복사되었습니다.");
     };
 
@@ -561,6 +611,10 @@
       joined = true;
       dismissedGhostKey = "";
       resolvingLapKey = "";
+      lastStmtSig = "";
+      lastBoardSig = "";
+      lastRevealSig = "";
+      awardedRoundKey = "";
       attachBus();
       const playerObj = { name, score: 0, lastSeen: Date.now() };
 
@@ -608,13 +662,18 @@
       const word = customWord || pool[Math.floor(Math.random() * pool.length)];
       const liarId = activeIds[Math.floor(Math.random() * activeIds.length)];
       const turnSlots = shuffleIds(activeIds).map((uid) => ({ uid, lap: 1 }));
+      const nextSeq = Number(state.meta.gameSeq || 0) + 1;
       syncWordInputs("");
       resolvingLapKey = "";
+      lastStmtSig = "";
+      lastRevealSig = "";
+      awardedRoundKey = "";
 
       if (db) await remove(ref(db, `liarRooms/${roomCode}/statements`)).catch(() => {});
       state.statements = {};
 
       syncMeta({
+        gameSeq: nextSeq,
         phase: "hint", category, word, liarId, accusedId: null,
         turnSlots, turnIndex: 0, lapCount: 1, spokenByLap: {}, lapOpinions: {}, votes: {}, winner: ""
       });
@@ -674,6 +733,9 @@
       if (state.meta.hostId !== myId) return;
       resetGen += 1;
       resolvingLapKey = "";
+      lastStmtSig = "";
+      lastRevealSig = "";
+      awardedRoundKey = "";
       const freshMeta = createEmptyMeta(myId, getSelectedCategory(), "");
       state.meta = freshMeta;
       state.statements = {};
@@ -725,7 +787,12 @@
       lapMap[myId] = true;
       spokenByLap[k] = lapMap;
       const me = state.players[myId]?.name || "참가자";
-      addStmt("hint", `✒️ ${me}: ${text}`);
+      addStmt("hint", `✒️ ${me}: ${text}`, {
+        uid: myId,
+        author: me,
+        rawText: text,
+        lap: currentSlot.lap
+      });
 
       const nextIdx = idx + 1;
       if (nextIdx >= slots.length) {
@@ -750,15 +817,18 @@
         const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]);
         const topId = sorted[0]?.[0];
         const isTie = sorted.length > 1 && sorted[0][1] === sorted[1][1];
+        const liarName = state.players[state.meta.liarId]?.name || "?";
         if (isTie || !topId) {
+          await awardRoundScore("liar");
           syncMeta({ phase: "ended", winner: "liar" });
-          addStmt("win", `⚖️ 동점! 라이어(${state.players[state.meta.liarId]?.name || "?"}) 승리 · 제시어: ${state.meta.word}`);
+          addStmt("win", `⚖️ 동점! 라이어(${liarName}) 승리 (+20점) · 제시어: ${state.meta.word}`);
         } else if (topId === state.meta.liarId) {
           syncMeta({ phase: "defense", accusedId: topId });
           addStmt("system", `🎯 ${state.players[topId]?.name}님 지목! 마지막 역전 찬스.`);
         } else {
+          await awardRoundScore("liar");
           syncMeta({ phase: "ended", winner: "liar" });
-          addStmt("win", `😈 오지목! 라이어(${state.players[state.meta.liarId]?.name}) 승리 · 제시어: ${state.meta.word}`);
+          addStmt("win", `😈 오지목! 라이어(${liarName}) 승리 (+20점) · 제시어: ${state.meta.word}`);
         }
       }
     }
@@ -772,14 +842,13 @@
       const liarName = state.players[myId]?.name || "라이어";
 
       if (guess && guess === ans) {
-        if (db) await runTransaction(ref(db, `liarRooms/${roomCode}/players/${myId}/score`), (s) => (s || 0) + 20);
+        await awardRoundScore("liar");
         syncMeta({ phase: "ended", winner: "liar" });
-        addStmt("win", `🔥 역전 성공! 라이어 ${liarName}님 승리 · 제시어: ${state.meta.word}`);
+        addStmt("win", `🔥 역전 성공! 라이어 ${liarName}님 승리 (+20점) · 제시어: ${state.meta.word}`);
       } else {
-        const citizens = getActivePlayers().filter(([id]) => id !== myId);
-        if (db) for (const [id] of citizens) await runTransaction(ref(db, `liarRooms/${roomCode}/players/${id}/score`), (s) => (s || 0) + 10);
+        await awardRoundScore("citizens");
         syncMeta({ phase: "ended", winner: "citizens" });
-        addStmt("win", `🎉 검거 성공! 시민팀 승리 · 정답: ${state.meta.word}`);
+        addStmt("win", `🎉 검거 성공! 시민팀 승리 (+10점) · 정답: ${state.meta.word}`);
       }
     };
 
@@ -860,7 +929,7 @@
       document.getElementById("toVoteBtn").disabled = !hasEnough || state.meta.phase === "waiting" || state.meta.phase === "ended";
 
       document.getElementById("turnQueueBar").innerHTML = curLapSlots.map((s) => {
-        const name = state.players[s.uid]?.name || "참가자";
+        const name = escapeHtml(state.players[s.uid]?.name || "참가자");
         const done = Boolean(spokenByLap[lapKey(s.lap)]?.[s.uid]);
         const isCurrent = currentSlot && s.uid === currentSlot.uid && s.lap === currentSlot.lap && state.meta.phase === "hint" && hasEnough;
         const mark = isCurrent ? "▶" : (done ? "✓" : "·");
@@ -920,53 +989,94 @@
       const revealBox = document.getElementById("revealBox");
       if (state.meta.phase === "ended") {
         revealBox.classList.remove("hidden");
-        const liarName = state.players[state.meta.liarId]?.name || "미상";
-        revealBox.innerHTML = `<strong>종료:</strong> 라이어는 <strong>${liarName}</strong>님, 제시어는 <strong>${state.meta.word}</strong>였습니다.`;
+        const liarId = state.meta.liarId;
+        const liarName = state.players[liarId]?.name || "미상";
+        const liarStmts = Object.values(state.statements || {})
+          .filter((m) => m.type === "hint" && (m.uid === liarId || (!m.uid && m.text?.startsWith(`✒️ ${liarName}:`))))
+          .map((m) => {
+            const content = m.rawText || (m.text || "").replace(/^✒️\s*[^:]+:\s*/, "");
+            return `<li>${m.lap ? `[${escapeHtml(m.lap)}바퀴] ` : ""}${escapeHtml(content)}</li>`;
+          });
+        const revealSig = `${liarId}|${state.meta.word}|${liarStmts.join("||")}`;
+        if (revealSig !== lastRevealSig) {
+          lastRevealSig = revealSig;
+          revealBox.innerHTML = `
+            <div><strong>종료:</strong> 라이어는 <strong>${escapeHtml(liarName)}</strong>님, 제시어는 <strong>${escapeHtml(state.meta.word)}</strong>였습니다.</div>
+            <div style="margin-top:8px;padding-top:8px;border-top:1px dashed rgba(255,255,255,0.28);">
+              <strong>🕵️ ${escapeHtml(liarName)}님이 적은 진술:</strong>
+              ${liarStmts.length
+                ? `<ul style="margin:6px 0 0 18px;padding:0;">${liarStmts.join("")}</ul>`
+                : `<div style="margin-top:4px;opacity:0.8;">기록된 진술이 없습니다.</div>`}
+            </div>
+          `;
+        }
       } else {
         revealBox.classList.add("hidden");
+        lastRevealSig = "";
       }
 
       const votes = state.meta.votes || {};
       document.getElementById("voteProgress").textContent = `투표: ${Object.keys(votes).length}/${players.length}`;
 
       const opinions = state.meta.lapOpinions?.[lapKey(lapCount)] || {};
-      const board = document.getElementById("playerBoard");
-      board.innerHTML = "";
-      players.sort((a, b) => (b[1].score || 0) - (a[1].score || 0)).forEach(([id, p]) => {
-        const voteCount = Object.values(votes).filter((v) => v === id).length;
-        const isCurrent = currentSlot?.uid === id && state.meta.phase === "hint" && hasEnough;
-        const opText = opinions[id] === "more" ? "· 1회 더" : (opinions[id] === "vote" ? "· 투표" : "");
-        const div = document.createElement("div");
-        div.className = `p-card ${isCurrent ? "turn" : ""}`;
-        div.innerHTML = `
-          <div class="between">
-            <span><strong>${p.name}</strong> ${state.meta.hostId === id ? "👑" : ""} ${isCurrent ? "✒️" : ""}</span>
-            <strong>${p.score || 0}점</strong>
-          </div>
-          <div style="font-size:0.78rem;color:var(--muted);">득표: ${voteCount}표 ${votes[myId] === id ? "· 내 지목" : ""}${opText}</div>
-        `;
-        if (state.meta.phase === "voting" && id !== myId && hasEnough) {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = votes[myId] === id ? "btn-danger" : "btn-soft";
-          btn.style.padding = "5px 8px";
-          btn.style.fontSize = "0.78rem";
-          btn.textContent = votes[myId] === id ? "지목 완료" : "라이어 지목";
-          btn.onclick = () => castVote(id);
-          div.appendChild(btn);
-        }
-        board.appendChild(div);
+      const sortedPlayers = [...players].sort((a, b) => (b[1].score || 0) - (a[1].score || 0));
+      const boardSig = JSON.stringify({
+        phase: state.meta.phase,
+        hasEnough,
+        hostId: state.meta.hostId,
+        curUid: state.meta.phase === "hint" && hasEnough ? currentSlot?.uid : null,
+        myVote: votes[myId] || null,
+        votes,
+        opinions,
+        players: sortedPlayers.map(([id, p]) => [id, p.name, p.score || 0])
       });
 
+      if (boardSig !== lastBoardSig) {
+        lastBoardSig = boardSig;
+        const board = document.getElementById("playerBoard");
+        board.innerHTML = "";
+        sortedPlayers.forEach(([id, p]) => {
+          const voteCount = Object.values(votes).filter((v) => v === id).length;
+          const isCurrent = currentSlot?.uid === id && state.meta.phase === "hint" && hasEnough;
+          const opText = opinions[id] === "more" ? "· 1회 더" : (opinions[id] === "vote" ? "· 투표" : "");
+          const div = document.createElement("div");
+          div.className = `p-card ${isCurrent ? "turn" : ""}`;
+          div.innerHTML = `
+            <div class="between">
+              <span><strong>${escapeHtml(p.name)}</strong> ${state.meta.hostId === id ? "👑" : ""} ${isCurrent ? "✒️" : ""}</span>
+              <strong>${Number(p.score) || 0}점</strong>
+            </div>
+            <div style="font-size:0.78rem;color:var(--muted);">득표: ${voteCount}표 ${votes[myId] === id ? "· 내 지목" : ""}${opText}</div>
+          `;
+          if (state.meta.phase === "voting" && id !== myId && hasEnough) {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = votes[myId] === id ? "btn-danger" : "btn-soft";
+            btn.style.padding = "5px 8px";
+            btn.style.fontSize = "0.78rem";
+            btn.textContent = votes[myId] === id ? "지목 완료" : "라이어 지목";
+            btn.onclick = () => castVote(id);
+            div.appendChild(btn);
+          }
+          board.appendChild(div);
+        });
+      }
+
       const stmtBox = document.getElementById("stmtBox");
-      stmtBox.innerHTML = "";
-      Object.values(state.statements || {}).slice(-80).forEach((m) => {
-        const div = document.createElement("div");
-        div.className = `msg ${m.type || ""}`;
-        div.textContent = m.text;
-        stmtBox.appendChild(div);
-      });
-      stmtBox.scrollTop = stmtBox.scrollHeight;
+      const stmtEntries = Object.entries(state.statements || {}).slice(-80);
+      const stmtSig = stmtEntries.map(([k, m]) => `${k}:${m.type || ""}:${m.text}`).join("|");
+      if (stmtSig !== lastStmtSig) {
+        const isNearBottom = stmtBox.scrollHeight - stmtBox.scrollTop - stmtBox.clientHeight < 60;
+        stmtBox.innerHTML = "";
+        stmtEntries.forEach(([, m]) => {
+          const div = document.createElement("div");
+          div.className = `msg ${m.type || ""}`;
+          div.textContent = m.text;
+          stmtBox.appendChild(div);
+        });
+        lastStmtSig = stmtSig;
+        if (isNearBottom) stmtBox.scrollTop = stmtBox.scrollHeight;
+      }
     }
   </script>
 </body>
